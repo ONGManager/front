@@ -10,7 +10,7 @@ import {
 } from "@/src/services/eventService";
 import TemplateRenderer from "@/src/components/landing-templates/TemplateRenderer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
 
 async function fetchPublicLanding(eventId: string): Promise<PublicEvent> {
   const res = await fetch(`${API_URL}/events/public/landing/${eventId}`, {
