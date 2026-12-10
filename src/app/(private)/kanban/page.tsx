@@ -31,6 +31,8 @@ import {
   KanbanTaskDetails,
 } from "@/src/services/kanbanService";
 import { getOngMembersApi, getOngApi } from "@/src/services/ongService";
+import PageHeader from "@/src/components/PageHeader";
+import { IconCheckCircle, IconClock, IconEdit, IconPlus, IconTrash } from "@/src/components/icons";
 
 interface Member {
   id: string;
@@ -40,10 +42,10 @@ interface Member {
 }
 
 const statusLabels: Record<string, string> = {
-  a_fazer: "A Fazer",
-  em_andamento: "Em Andamento",
-  aguardando_aprovacao: "Aguardando Aprovação",
-  concluido: "Concluído",
+  a_fazer: "A fazer",
+  em_andamento: "Em andamento",
+  aguardando_aprovacao: "Aguardando aprovação",
+  concluido: "Concluídas",
 };
 
 const priorityLabels: Record<string, string> = {
@@ -54,10 +56,10 @@ const priorityLabels: Record<string, string> = {
 };
 
 const priorityColors: Record<string, string> = {
-  baixa: "bg-gray-200 text-gray-700",
-  media: "bg-blue-200 text-blue-700",
-  alta: "bg-orange-200 text-orange-700",
-  urgente: "bg-red-200 text-red-700",
+  baixa: "bg-[var(--surface-hover)] text-[var(--muted)]",
+  media: "bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-200",
+  alta: "bg-coral-50 text-coral-700 dark:bg-coral-950 dark:text-coral-300",
+  urgente: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
 };
 
 const historyActionLabels: Record<string, string> = {
@@ -294,12 +296,12 @@ export default function KanbanPage() {
 
   const columns: {
     key: "a_fazer" | "em_andamento" | "aguardando_aprovacao" | "concluido";
-    color: string;
+    dot: string;
   }[] = [
-    { key: "a_fazer", color: "border-gray-400" },
-    { key: "em_andamento", color: "border-blue-400" },
-    { key: "aguardando_aprovacao", color: "border-yellow-400" },
-    { key: "concluido", color: "border-green-400" },
+    { key: "a_fazer", dot: "bg-slate-400" },
+    { key: "em_andamento", dot: "bg-coral-500" },
+    { key: "aguardando_aprovacao", dot: "bg-brand-300" },
+    { key: "concluido", dot: "bg-brand-600 dark:bg-brand-400" },
   ];
 
   if (loading) {
@@ -310,116 +312,145 @@ export default function KanbanPage() {
     );
   }
 
+  const openCount = tasks.filter((t) => t.status !== "concluido").length;
+  const dueThisWeek = tasks.filter((t) => {
+    if (!t.deadline || t.status === "concluido") return false;
+    const dias = (new Date(t.deadline).getTime() - Date.now()) / 86_400_000;
+    return dias >= -1 && dias <= 7;
+  }).length;
+
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text)]">Tarefas</h1>
-          <p className="text-[var(--muted)]">
-            Gerencie as tarefas da sua organização
-          </p>
-        </div>
-        {isAdmin && (
-          <Button
-            variant="contained"
-            onClick={openCreateModal}
-            className="bg-brand-600! hover:bg-brand-700!"
-          >
-            Nova Tarefa
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Tarefas"
+        subtitle={`${openCount} ${openCount === 1 ? "aberta" : "abertas"} · ${dueThisWeek} ${dueThisWeek === 1 ? "vence" : "vencem"} esta semana`}
+        actions={
+          isAdmin && (
+            <button type="button" onClick={openCreateModal} className="btn-primary">
+              <IconPlus className="w-[18px] h-[18px]" />
+              Nova tarefa
+            </button>
+          )
+        }
+      />
 
-      <div className="flex flex-row overflow-x-auto gap-4 pb-4 md:grid md:grid-cols-4 md:overflow-x-visible md:pb-0">
-        {columns.map(({ key, color }) => (
-          <div
-            key={key}
-            className={`bg-[var(--surface)] rounded-lg shadow p-4 border-t-4 ${color} w-[280px] shrink-0 md:w-auto md:shrink-1`}
-            onDragOver={handleDragOver}
-            onDrop={() => handleDrop(key)}
-          >
-            <h2 className="font-semibold text-lg mb-4 text-[var(--text)]">
-              {statusLabels[key]}
-              <span className="ml-2 text-sm text-[var(--muted)]">
-                ({tasks.filter((t) => t.status === key).length})
-              </span>
-            </h2>
-            <div className="space-y-3 min-h-[200px]">
-              {tasks
-                .filter((t) => t.status === key)
-                .map((task) => (
-                  <div
-                    key={task.id}
-                    draggable
-                    onDragStart={() => handleDragStart(task)}
-                    onClick={() => handleOpenDetails(task.id)}
-                    className={`rounded-lg p-3 border cursor-move hover:shadow-md transition-shadow ${
-                      isTaskOverdue(task)
-                        ? "bg-[var(--danger-soft)] border-[var(--danger)]"
-                        : "bg-[var(--surface-hover)] border-[var(--surface-border)]"
-                    }`}
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-medium text-[var(--text)] text-sm line-clamp-2">
-                        {task.title}
-                      </h3>
-                      <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${priorityColors[task.priority]}`}
-                      >
-                        {priorityLabels[task.priority]}
-                      </span>
-                    </div>
-                    {task.description && (
-                      <p className="text-xs text-[var(--muted)] mb-2 line-clamp-2">
-                        {task.description}
-                      </p>
-                    )}
-                    <div className="flex justify-between items-center text-[10px] text-[var(--muted)]">
-                      <div>
-                        {task.assignedTo && (
-                          <span className="bg-[var(--accent-soft)] text-[var(--accent)] px-1.5 py-0.5 rounded">
-                            {task.assignedTo.name}
+      <div className="flex flex-row overflow-x-auto gap-4 pb-4 xl:grid xl:grid-cols-4 xl:overflow-x-visible xl:pb-0 items-start">
+        {columns.map(({ key, dot }) => {
+          const columnTasks = tasks.filter((t) => t.status === key);
+          return (
+            <section
+              key={key}
+              aria-label={statusLabels[key]}
+              className="bg-[var(--column)] rounded-[18px] p-3.5 w-[300px] shrink-0 xl:w-auto xl:shrink"
+              onDragOver={handleDragOver}
+              onDrop={() => handleDrop(key)}
+            >
+              <h2 className="flex items-center gap-2 px-1.5 pt-1 pb-3 text-[15px] font-bold text-[var(--text)]">
+                <i className={`w-2.5 h-2.5 rounded-full ${dot}`} aria-hidden="true" />
+                <span className="flex-1">{statusLabels[key]}</span>
+                <span className="text-[13px] font-semibold text-[var(--muted)] tabular-nums">{columnTasks.length}</span>
+              </h2>
+              <div className="flex flex-col gap-2.5 min-h-[120px]">
+                {columnTasks.map((task) => {
+                  const overdue = isTaskOverdue(task);
+                  const done = task.status === "concluido";
+                  return (
+                    <article
+                      key={task.id}
+                      draggable
+                      onDragStart={() => handleDragStart(task)}
+                      onClick={() => handleOpenDetails(task.id)}
+                      className={`group relative card rounded-[14px] p-4 cursor-grab active:cursor-grabbing hover:shadow-[0_6px_18px_rgba(15,61,58,0.08)] transition-shadow
+                        ${overdue ? "border-coral-300 dark:border-coral-800" : ""}`}
+                    >
+                      {done ? (
+                        <>
+                          <h3 className="flex items-start gap-2 text-[15px] font-semibold text-[var(--text)]">
+                            <IconCheckCircle className="w-[18px] h-[18px] mt-0.5 shrink-0 text-brand-600 dark:text-brand-400" />
+                            <span className="line-clamp-2">{task.title}</span>
+                          </h3>
+                          <p className="text-[13px] text-[var(--muted)] mt-2">
+                            Concluída em {new Date(task.updatedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <span className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${priorityColors[task.priority]}`}>
+                            {priorityLabels[task.priority]}
                           </span>
-                        )}
-                        {isTaskOverdue(task) && (
-                          <span className="ml-1.5 bg-[var(--danger-soft)] text-[var(--danger)] px-1.5 py-0.5 rounded font-semibold">
-                            Atrasada
-                          </span>
-                        )}
-                      </div>
-                      {task.deadline && (
-                        <span className="text-[var(--muted)]">
-                          {new Date(task.deadline).toLocaleDateString("pt-BR")}
-                        </span>
+                          <h3 className="text-[15px] font-semibold text-[var(--text)] mt-2.5 line-clamp-2">{task.title}</h3>
+                          {task.description && (
+                            <p className="text-[13px] text-[var(--muted)] mt-1 line-clamp-2">{task.description}</p>
+                          )}
+                          <div className="flex items-center justify-between gap-2 mt-3">
+                            {task.deadline ? (
+                              <span
+                                className={`flex items-center gap-1.5 text-[13px] ${overdue ? "font-semibold text-coral-700 dark:text-coral-400" : "text-[var(--muted)]"}`}
+                              >
+                                {overdue && <IconClock className="w-[15px] h-[15px]" />}
+                                {overdue ? "Atrasada · " : ""}
+                                {new Date(task.deadline).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+                            {task.assignedTo && (
+                              <span
+                                title={task.assignedTo.name}
+                                className="w-7 h-7 rounded-full bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200 text-[11px] font-bold flex items-center justify-center shrink-0"
+                              >
+                                {task.assignedTo.name.split(" ").filter(Boolean).map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                        </>
                       )}
-                    </div>
-                    {isAdmin && (
-                      <div className="mt-4 border-t border-[var(--surface-border)] pt-3 flex justify-end gap-2">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditModal(task);
-                          }}
-                          className="text-white text-xs font-semibold px-2.5 py-1 rounded hover:bg-brand-700 bg-brand-600 cursor-pointer"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openDeleteDialog(task);
-                          }}
-                          className="text-white text-xs font-semibold px-2.5 py-1 rounded hover:bg-red-700 bg-red-600 cursor-pointer"
-                        >
-                          Excluir
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-            </div>
-          </div>
-        ))}
+
+                      {isAdmin && (
+                        <div className="absolute top-2 right-2 flex gap-0.5 p-0.5 rounded-[10px] bg-[var(--card)] shadow-sm opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(task);
+                            }}
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--accent)] cursor-pointer"
+                            aria-label="Editar tarefa"
+                            title="Editar"
+                          >
+                            <IconEdit className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDeleteDialog(task);
+                            }}
+                            className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--muted)] hover:bg-red-500/10 hover:text-red-600 cursor-pointer"
+                            aria-label="Excluir tarefa"
+                            title="Excluir"
+                          >
+                            <IconTrash className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+
+                {isAdmin && key === "a_fazer" && (
+                  <button
+                    type="button"
+                    onClick={openCreateModal}
+                    className="h-10 rounded-[12px] border border-dashed border-[var(--input-border)] text-sm font-medium text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer"
+                  >
+                    + Adicionar tarefa
+                  </button>
+                )}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
       {/* Modal de criar/editar tarefa */}
