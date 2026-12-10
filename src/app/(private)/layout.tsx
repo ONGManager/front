@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import Header from "@/src/components/header";
 import Sidebar from "@/src/components/sidebar";
+import LogoSocialElo from "@/src/components/LogoSocialElo";
+import { IconMenu } from "@/src/components/icons";
 import LoadingScreen from "@/src/components/LoadingScreen";
 import { getOngApi } from "@/src/services/ongService";
 import "@/src/app/globals.css";
@@ -15,7 +16,8 @@ export default function PrivateLayout({
 }>) {
   const router = useRouter();
   const pathname = usePathname();
-  const [userRole, setUserRole] = useState<string>("colaborador");
+  const [userRole, setUserRole] = useState<string>("member");
+  const [ongName, setOngName] = useState("");
   const [loading, setLoading] = useState(true);
   const [hasOngSelected, setHasOngSelected] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -44,6 +46,7 @@ export default function PrivateLayout({
       try {
         const ongData = await getOngApi(ongId!);
         setUserRole(ongData.userRole);
+        setOngName(ongData.name ?? "");
       } catch (err) {
         localStorage.removeItem("selectedOngId");
         router.push("/OngSelector");
@@ -66,10 +69,29 @@ export default function PrivateLayout({
   // Com organização selecionada, mostra com sidebar
   return (
     <div className="min-h-screen flex bg-[var(--bg)] overflow-x-hidden">
-      <Sidebar userRole={userRole} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      <div className="flex-1 min-w-0 flex flex-col md:pl-[220px]">
-        <Header onOpenSidebar={() => setIsSidebarOpen(true)} />
-        <main className="p-4 md:p-6 flex-1">{children}</main>
+      <Sidebar
+        userRole={userRole}
+        ongName={ongName}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+      <div className="flex-1 min-w-0 flex flex-col md:pl-[272px]">
+        {/* Barra só no celular: abre o menu lateral */}
+        <div className="md:hidden sticky top-0 z-30 h-14 px-4 flex items-center gap-3 bg-[var(--sidebar-bg)]">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--sidebar-icon)] hover:bg-[var(--sidebar-hover)] cursor-pointer"
+            aria-label="Abrir menu"
+          >
+            <IconMenu className="w-5 h-5" />
+          </button>
+          <LogoSocialElo size={26} tone="onDark" />
+          <span className="font-extrabold text-[var(--sidebar-text)] tracking-tight">
+            Social<span className="text-coral-400">Elo</span>
+          </span>
+        </div>
+        <main className="px-4 py-6 md:px-10 md:py-8 flex-1">{children}</main>
       </div>
     </div>
   );

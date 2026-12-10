@@ -39,12 +39,12 @@
 :root {
   --bg: #f5f7f6;
   --surface: #ffffff;
-  --surface-border: #e3e8e6;
+  --surface-border: #e4e9e7;
   --surface-hover: #eef3f1;
   --divider: #e3e8e6;
-  --text: #111827;
-  --muted: #17191d;
-  --icon: #374151;
+  --text: #0f1f1c;
+  --muted: #5b6b67;
+  --icon: #5b6b67;
   --accent: #0f766e;
   --accent-soft: #ccfbf1;
   --accent-border: #99f6e4;
@@ -53,20 +53,30 @@
   --input-hover: #5eead4;
   --input-ring: #0f766e;
   --table-head: #dfe7e4;
-  --card-border: #e3e8e6;
+  --card-border: #e4e9e7;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
   --force-text: #000000;
   --card: #ffffff;
 
+  /* Botão principal */
+  --btn-primary-bg: linear-gradient(135deg, #0b5f58 0%, #0f766e 50%, #0d9488 100%);
+  --btn-primary-text: #ffffff;
+  --btn-primary-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+
   /* Sidebar: sempre escura (verde-escuro no tema claro) */
   --sidebar-bg: #0f3d3a;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-border: #1d5c57;
   --sidebar-text: #ffffff;
-  --sidebar-muted: #b4cdc9;
-  --sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sidebar-active-bg: rgba(45, 212, 191, 0.18);
-  --sidebar-active-text: #5eead4;
+  --sidebar-item: #d5f5ef;
+  --sidebar-icon: #8fd3c7;
+  --sidebar-icon-active: #5eead4;
+  --sidebar-label: #7fc4b9;
+  --sidebar-sub: #99f6e4;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg: #1b5c56;
+  --sidebar-card: #134e4a;
+  --sidebar-card-text: #ccfbf1;
 }
 
 [data-theme="dark"] {
@@ -92,14 +102,67 @@
   --force-text: #ffffff;
   --card: #181a1b;
 
+  --btn-primary-bg: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 55%, #5eead4 100%);
+  --btn-primary-text: #04201d;
+  --btn-primary-shadow: 0 6px 16px rgba(45, 212, 191, 0.18);
+
   --sidebar-bg: #121415;
   --sidebar-border: #2b2f30;
-  --sidebar-text: #e5e7eb;
-  --sidebar-muted: #9ca3af;
-  --sidebar-hover: #1f2324;
-  --sidebar-active-bg: #0f3d3a;
-  --sidebar-active-text: #2dd4bf;
+  --sidebar-text: #ededed;
+  --sidebar-item: #c9cdcd;
+  --sidebar-icon: #a3a8a8;
+  --sidebar-icon-active: #2dd4bf;
+  --sidebar-label: #8b9191;
+  --sidebar-sub: #2dd4bf;
+  --sidebar-hover: rgba(255, 255, 255, 0.04);
+  --sidebar-active-bg: #1d2b2a;
+  --sidebar-card: #1b1e1f;
+  --sidebar-card-text: #c9cdcd;
 }
+
+/* Componentes visuais do SocialElo (protótipos de redesenho) */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  box-shadow: var(--btn-primary-shadow);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-secondary:hover { background: var(--surface-hover); }
 
 /* Classes customizadas com Tailwind utilities */
 .Titulo {
