@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import AuthShell from "@/src/components/AuthShell";
-import LogoSocialElo from "@/src/components/LogoSocialElo";
-import { IconBuilding, IconPlus } from "@/src/components/icons";
+import AuthShell, { AuthCardBody } from "@/src/components/AuthShell";
+import { IconBuilding, IconLogout, IconPlus } from "@/src/components/icons";
 import { getMyOngsApi, createOngApi } from "../../../services/ongService";
+import { logoutApi } from "../../../services/authService";
 import { toast } from "sonner";
 import { aplicarMascaraCNPJ } from "@/schema";
 import {
@@ -23,7 +23,7 @@ interface Ong {
   role: string;
 }
 
-export default function OngSelector() {
+export default function SeletorOrganizacao() {
   const router = useRouter();
   const [ongs, setOngs] = useState<Ong[]>([]);
   const [selectedOng, setSelectedOng] = useState("");
@@ -62,6 +62,15 @@ export default function OngSelector() {
     }
     localStorage.setItem("selectedOngId", selectedOng);
     router.push("/dashboard");
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logoutApi();
+    } finally {
+      localStorage.removeItem("selectedOngId");
+      router.push("/");
+    }
   };
 
   const handleCnpjChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -119,22 +128,26 @@ export default function OngSelector() {
   }
 
   return (
-    <AuthShell>
-      <div className="w-full max-w-[460px]">
-        <div className="lg:hidden flex justify-center mb-6">
-          <LogoSocialElo size={44} withWordmark className="text-[var(--text)]" />
-        </div>
-
-        <div className="card p-8 md:p-10 shadow-[0_12px_40px_rgba(15,61,58,0.08)] flex flex-col gap-5">
-          <div>
-            <h2 className="text-[28px] font-extrabold tracking-tight text-[var(--text)]">Escolha a organização</h2>
-            <p className="text-[15px] text-[var(--muted)] mt-1">
-              {ongs.length === 0
-                ? "Você ainda não faz parte de nenhuma organização."
-                : "Selecione qual você quer gerenciar agora."}
-            </p>
-          </div>
-
+    <AuthShell
+      topRight={
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[var(--card-border)] bg-[var(--card)] text-sm font-semibold text-[var(--text)] hover:border-red-300 hover:text-red-600 dark:hover:border-red-800 dark:hover:text-red-400 transition-colors cursor-pointer"
+        >
+          <IconLogout className="w-4 h-4" />
+          Sair
+        </button>
+      }
+    >
+      <AuthCardBody
+        title="Escolha a organização"
+        subtitle={
+          ongs.length === 0
+            ? "Você ainda não faz parte de nenhuma organização."
+            : "Selecione qual você quer gerenciar agora."
+        }
+      >
           {ongs.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--card-border)] p-6 text-center">
               <span className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 mx-auto flex items-center justify-center mb-3">
@@ -146,7 +159,7 @@ export default function OngSelector() {
               </p>
             </div>
           ) : (
-            <ul className="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto -mx-1 px-1">
+            <ul className="flex flex-col gap-2.5 max-h-[34vh] overflow-y-auto -mx-1 px-1">
               {ongs.map((ong) => {
                 const active = selectedOng === ong.id;
                 return (
@@ -205,8 +218,7 @@ export default function OngSelector() {
             <IconPlus className="w-[18px] h-[18px]" />
             {ongs.length === 0 ? "Criar minha organização" : "Cadastrar nova organização"}
           </button>
-        </div>
-      </div>
+      </AuthCardBody>
 
       {/* Modal de Criação de organização Padronizado */}
       <Modal
@@ -217,7 +229,7 @@ export default function OngSelector() {
       >
         <form onSubmit={handleCreateOng} className="flex flex-col">
           <ModalHeader
-            title="Criar Nova Organização"
+            title="Nova organização"
             subtitle="Cadastre uma nova organização sob sua administração."
             iconVariant="brand"
             icon={
@@ -234,10 +246,10 @@ export default function OngSelector() {
             closeDisabled={createLoading}
           />
 
-          <ModalBody className="flex flex-col gap-5 *:shrink-0">
+          <ModalBody className="flex flex-col gap-5">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Nome da organização <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                Nome da organização <span className="text-coral-600 dark:text-coral-400">*</span>
               </label>
               <input
                 type="text"
@@ -245,13 +257,13 @@ export default function OngSelector() {
                 placeholder="Ex: Associação Esperança Viva"
                 value={nomeOng}
                 onChange={(e) => setNomeOng(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
+                className="input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                CNPJ <span className="text-xs font-normal lowercase text-[var(--muted)]/70">(opcional)</span>
+              <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                CNPJ <span className="ml-1 text-xs font-normal text-[var(--muted)]">(opcional)</span>
               </label>
               <input
                 type="text"
@@ -259,20 +271,20 @@ export default function OngSelector() {
                 value={cnpj}
                 onChange={handleCnpjChange}
                 maxLength={18}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all font-mono shadow-2xs"
+                className="input font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Descrição ou Missão <span className="text-xs font-normal lowercase text-[var(--muted)]/70">(opcional)</span>
+              <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                Descrição ou missão <span className="ml-1 text-xs font-normal text-[var(--muted)]">(opcional)</span>
               </label>
               <textarea
                 rows={3}
                 placeholder="Breve descrição dos objetivos da organização..."
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
-                className="w-full p-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all resize-none shadow-2xs"
+                className="input"
               />
             </div>
           </ModalBody>
@@ -283,7 +295,6 @@ export default function OngSelector() {
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
               disabled={createLoading}
-              className="w-full sm:w-auto"
             >
               Cancelar
             </ModalButton>
@@ -292,9 +303,8 @@ export default function OngSelector() {
               variant="primary"
               loading={createLoading}
               disabled={!nomeOng.trim()}
-              className="w-full sm:w-auto"
             >
-              Criar Organização
+              Criar organização
             </ModalButton>
           </ModalFooter>
         </form>

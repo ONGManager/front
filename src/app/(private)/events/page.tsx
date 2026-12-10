@@ -3,13 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import {
-  Dialog,
-  TextField,
-  MenuItem,
-  CircularProgress,
-  Tooltip,
-} from "@mui/material";
+import { Field, Select, Spinner } from "@/src/components/form";
 import {
   Modal,
   ModalHeader,
@@ -220,7 +214,7 @@ export default function EventsPage() {
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
-      router.push("/OngSelector");
+      router.push("/organizacoes");
       return;
     }
     setOngId(storedOngId);
@@ -556,7 +550,7 @@ export default function EventsPage() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
-        <CircularProgress size={36} sx={{ color: "var(--accent)" }} />
+        <Spinner className="w-9 h-9 text-[var(--accent)]" />
         <p className="text-sm text-[var(--muted)] font-medium">Carregando eventos...</p>
       </div>
     );
@@ -765,8 +759,7 @@ export default function EventsPage() {
 
                     {isAdmin && (
                       <div className="flex items-center gap-1">
-                        <Tooltip title="Editar Evento">
-                          <button
+                        <button title="Editar Evento" aria-label="Editar Evento"
                             onClick={() => handleOpenEditModal(event)}
                             className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--muted)] hover:text-brand-600 dark:hover:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950/50 transition-colors cursor-pointer"
                           >
@@ -774,10 +767,8 @@ export default function EventsPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                             </svg>
                           </button>
-                        </Tooltip>
 
-                        <Tooltip title="Excluir Evento">
-                          <button
+                        <button title="Excluir Evento" aria-label="Excluir Evento"
                             onClick={() => {
                               setEventToDelete(event);
                               setDeleteDialogOpen(true);
@@ -788,7 +779,6 @@ export default function EventsPage() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
                           </button>
-                        </Tooltip>
                       </div>
                     )}
                   </div>
@@ -856,7 +846,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyInviteLink(event)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60 active:scale-95 transition-all cursor-pointer"
+                      className="btn-secondary h-9! px-3! text-[13px]!"
                       title="Copiar link de convite rápido"
                     >
                       <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -908,7 +898,7 @@ export default function EventsPage() {
         preventClose={submittingEvent}
       >
         <ModalHeader
-          title={editingEventId ? "Editar Evento" : "Cadastrar Novo Evento"}
+          title={editingEventId ? "Editar evento" : "Novo evento"}
           subtitle="Configure as informações do evento, regras de inscrições e página pública."
           iconVariant="brand"
           icon={
@@ -920,155 +910,89 @@ export default function EventsPage() {
           closeDisabled={submittingEvent}
         />
         <ModalBody>
-          <div className="flex flex-col gap-5 mt-2">
-            <TextField
-              label="Título do Evento *"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              fullWidth
-              required
-              placeholder="Ex: Bazar Beneficente 2026, Palestra Comunitária..."
-              sx={{
-                "& .MuiInputLabel-root": { color: "var(--muted)" },
-                "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                "& .MuiOutlinedInput-root": {
-                  color: "var(--text)",
-                  bgcolor: "var(--input)",
-                  borderRadius: 2,
-                  "& fieldset": { borderColor: "var(--input-border)" },
-                  "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                  "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                },
-              }}
-            />
+          <div className="flex flex-col gap-5">
+            <Field label="Título" required htmlFor="ev-title">
+              <input
+                id="ev-title"
+                className="input"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                placeholder="Ex.: Bazar beneficente 2026, palestra comunitária..."
+              />
+            </Field>
 
-            <TextField
-              label="Descrição do Evento *"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              fullWidth
-              required
-              multiline
-              rows={3}
-              placeholder="Informações detalhadas, programação, impacto social, instruções aos convidados..."
-              sx={{
-                "& .MuiInputLabel-root": { color: "var(--muted)" },
-                "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                "& .MuiOutlinedInput-root": {
-                  color: "var(--text)",
-                  bgcolor: "var(--input)",
-                  borderRadius: 2,
-                  "& fieldset": { borderColor: "var(--input-border)" },
-                  "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                  "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                },
-              }}
-            />
+            <Field label="Descrição" required htmlFor="ev-desc">
+              <textarea
+                id="ev-desc"
+                className="input"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
+                placeholder="Programação, impacto social, instruções aos convidados..."
+              />
+            </Field>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <TextField
-                label="Data e Horário *"
-                type="datetime-local"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                fullWidth
-                required
-                InputLabelProps={{ shrink: true }}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 2,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                  },
-                }}
-              />
+              <Field label="Data e horário" required htmlFor="ev-date">
+                <input
+                  id="ev-date"
+                  type="datetime-local"
+                  className="input"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  required
+                />
+              </Field>
 
-              <TextField
-                label="Quantidade de Ingressos *"
-                type="number"
-                value={maxTickets}
-                onChange={(e) => setMaxTickets(e.target.value === "" ? "" : Number(e.target.value))}
-                fullWidth
-                required
-                inputProps={{ min: 1 }}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 2,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                  },
-                }}
-              />
+              <Field label="Quantidade de ingressos" required htmlFor="ev-tickets">
+                <input
+                  id="ev-tickets"
+                  type="number"
+                  min={1}
+                  className="input tabular-nums"
+                  value={maxTickets}
+                  onChange={(e) => setMaxTickets(e.target.value === "" ? "" : Number(e.target.value))}
+                  required
+                />
+              </Field>
             </div>
 
-            <TextField
-              label="Local ou Link do Evento"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              fullWidth
-              placeholder="Ex: Rua das Flores, 123 ou meet.google.com/xyz"
-              sx={{
-                "& .MuiInputLabel-root": { color: "var(--muted)" },
-                "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                "& .MuiOutlinedInput-root": {
-                  color: "var(--text)",
-                  bgcolor: "var(--input)",
-                  borderRadius: 2,
-                  "& fieldset": { borderColor: "var(--input-border)" },
-                  "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                  "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                },
-              }}
-            />
+            <Field label="Local ou link" optional htmlFor="ev-location">
+              <input
+                id="ev-location"
+                className="input"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Ex.: Rua das Flores, 123 ou meet.google.com/xyz"
+              />
+            </Field>
 
             {editingEventId && (
-              <TextField
-                select
-                label="Status do Evento"
-                value={eventStatus}
-                onChange={(e) =>
-                  setEventStatus(e.target.value as "ativo" | "encerrado" | "cancelado")
-                }
-                fullWidth
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 2,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                  },
-                }}
-              >
-                <MenuItem value="ativo">Ativo (Aceitando Inscrições)</MenuItem>
-                <MenuItem value="encerrado">Encerrado</MenuItem>
-                <MenuItem value="cancelado">Cancelado</MenuItem>
-              </TextField>
+              <Field label="Status" htmlFor="ev-status">
+                <Select
+                  id="ev-status"
+                  value={eventStatus}
+                  onChange={(v) => setEventStatus(v as "ativo" | "encerrado" | "cancelado")}
+                  options={[
+                    { value: "ativo", label: "Ativo", description: "Aceitando inscrições", dot: "bg-brand-500" },
+                    { value: "encerrado", label: "Encerrado", description: "Inscrições fechadas", dot: "bg-slate-400" },
+                    { value: "cancelado", label: "Cancelado", description: "Evento não acontecerá", dot: "bg-red-500" },
+                  ]}
+                />
+              </Field>
             )}
 
             {/* SEÇÃO: PÁGINA DE DIVULGAÇÃO / LANDING PAGE */}
-            <div className="pt-2 border-t border-[var(--surface-border)] flex flex-col gap-5">
-              <div className="flex items-center justify-between p-4 rounded-2xl bg-brand-50/60 dark:bg-brand-950/20 border border-brand-200/70 dark:border-brand-800/50">
+            <div className="pt-5 border-t border-[var(--card-border)] flex flex-col gap-5">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-[var(--table-head)] border border-[var(--card-border)]">
                 <div className="pr-4">
                   <h4 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
-                    <span>✨</span>
-                    <span>Gerar página de divulgação para este evento?</span>
+                    <span>Página pública de divulgação</span>
                   </h4>
                   <p className="text-xs text-[var(--muted)] mt-0.5">
-                    Gera automaticamente uma landing page pública, animada e responsiva com template customizável.
+                    Gera uma página do evento, com inscrição online e o visual que você escolher.
                   </p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1078,12 +1002,12 @@ export default function EventsPage() {
                     onChange={(e) => setHasLandingPage(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-600"></div>
+                  <div className="w-11 h-6 rounded-full bg-[var(--input-border)] transition-colors peer-checked:bg-brand-600 dark:peer-checked:bg-brand-500 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500/40 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"></div>
                 </label>
               </div>
 
               {hasLandingPage && (
-                <div className="flex flex-col gap-5 p-4 rounded-2xl bg-[var(--surface-hover)] border border-[var(--surface-border)]">
+                <div className="flex flex-col gap-5 p-4 rounded-2xl border border-[var(--card-border)]">
                   {/* Galeria de Templates */}
                   <TemplateSelector
                     selectedTemplate={landingTemplate}
@@ -1093,9 +1017,7 @@ export default function EventsPage() {
 
                   {/* Cor Principal (Color Picker) */}
                   <div className="space-y-2">
-                    <label className="block text-sm font-semibold text-[var(--text)]">
-                      Cor Principal de Destaque
-                    </label>
+                    <span className="block text-sm font-semibold text-[var(--text)]">Cor de destaque</span>
                     <div className="flex flex-wrap items-center gap-2.5">
                       {COLOR_PRESETS.map((p) => (
                         <button
@@ -1104,8 +1026,8 @@ export default function EventsPage() {
                           onClick={() => setPrimaryColor(p.hex)}
                           className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                             primaryColor.toLowerCase() === p.hex.toLowerCase()
-                              ? "border-brand-600 bg-white dark:bg-slate-800 shadow-xs ring-2 ring-brand-500/20"
-                              : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-300"
+                              ? "border-brand-600 dark:border-brand-400 bg-[var(--card)] ring-2 ring-brand-500/20"
+                              : "border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--input-hover)]"
                           }`}
                         >
                           <span
@@ -1117,7 +1039,7 @@ export default function EventsPage() {
                       ))}
 
                       {/* Seletor Customizado Hex */}
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--card-border)] bg-[var(--card)]">
                         <input
                           type="color"
                           value={primaryColor}
@@ -1134,66 +1056,43 @@ export default function EventsPage() {
 
                   {/* Campos Adicionais: Banner e CTA */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <TextField
-                      label="Imagem de Capa / Banner (URL)"
-                      value={bannerUrl}
-                      onChange={(e) => setBannerUrl(e.target.value)}
-                      fullWidth
-                      placeholder="https://images.unsplash.com/..."
-                      helperText="Opcional. Uma foto marcante que ilustre a causa."
-                      sx={{
-                        "& .MuiInputLabel-root": { color: "var(--muted)" },
-                        "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                        "& .MuiFormHelperText-root": { color: "var(--muted)" },
-                        "& .MuiOutlinedInput-root": {
-                          color: "var(--text)",
-                          bgcolor: "var(--input)",
-                          borderRadius: 2,
-                          "& fieldset": { borderColor: "var(--input-border)" },
-                          "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                          "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                        },
-                      }}
-                    />
+                    <Field label="Imagem de capa (URL)" optional hint="Uma foto marcante que ilustre a causa." htmlFor="ev-banner">
+                      <input
+                        id="ev-banner"
+                        type="url"
+                        className="input"
+                        value={bannerUrl}
+                        onChange={(e) => setBannerUrl(e.target.value)}
+                        placeholder="https://..."
+                      />
+                    </Field>
 
-                    <TextField
-                      label="Texto do Botão de Inscrição (CTA)"
-                      value={ctaText}
-                      onChange={(e) => setCtaText(e.target.value)}
-                      fullWidth
-                      placeholder="Ex: Garantir meu Ingresso, Quero Participar..."
-                      helperText="Texto destacado no botão principal de conversão."
-                      sx={{
-                        "& .MuiInputLabel-root": { color: "var(--muted)" },
-                        "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                        "& .MuiFormHelperText-root": { color: "var(--muted)" },
-                        "& .MuiOutlinedInput-root": {
-                          color: "var(--text)",
-                          bgcolor: "var(--input)",
-                          borderRadius: 2,
-                          "& fieldset": { borderColor: "var(--input-border)" },
-                          "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                          "&.Mui-focused fieldset": { borderColor: "#9333ea" },
-                        },
-                      }}
-                    />
+                    <Field label="Texto do botão de inscrição" hint="Aparece no botão principal da página." htmlFor="ev-cta">
+                      <input
+                        id="ev-cta"
+                        className="input"
+                        value={ctaText}
+                        onChange={(e) => setCtaText(e.target.value)}
+                        placeholder="Ex.: Quero participar"
+                      />
+                    </Field>
                   </div>
 
                   {/* Botão de Live Preview */}
-                  <div className="flex items-center justify-between pt-2 border-t border-[var(--surface-border)]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[var(--card-border)]">
                     <p className="text-xs text-[var(--muted)]">
                       Visualize como os participantes verão a página com os dados digitados acima.
                     </p>
                     <button
                       type="button"
                       onClick={() => setPreviewModalOpen(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="btn-secondary shrink-0"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                       </svg>
-                      <span>Live Preview em Tempo Real</span>
+                      <span>Pré-visualizar página</span>
                     </button>
                   </div>
                 </div>
@@ -1207,7 +1106,6 @@ export default function EventsPage() {
             variant="secondary"
             onClick={() => setEventModalOpen(false)}
             disabled={submittingEvent}
-            className="w-full sm:w-auto"
           >
             Cancelar
           </ModalButton>
@@ -1216,9 +1114,8 @@ export default function EventsPage() {
             variant="primary"
             onClick={handleSaveEvent}
             loading={submittingEvent}
-            className="w-full sm:w-auto"
           >
-            {editingEventId ? "Salvar Alterações" : "Criar Evento"}
+            {editingEventId ? "Salvar alterações" : "Criar evento"}
           </ModalButton>
         </ModalFooter>
       </Modal>
@@ -1226,37 +1123,11 @@ export default function EventsPage() {
       {/* ======================================================== */}
       {/* MODAL: LIVE PREVIEW DA LANDING PAGE (EM TEMPO REAL)      */}
       {/* ======================================================== */}
-      <Dialog
+      <Modal
         open={previewModalOpen}
         onClose={() => setPreviewModalOpen(false)}
         maxWidth="lg"
-        fullWidth
-        disableScrollLock={false}
-        slotProps={{
-          backdrop: {
-            sx: {
-              backgroundColor: "rgba(0,0,0,0.75)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-            },
-          },
-        }}
-        PaperProps={{
-          sx: {
-            bgcolor: "#090d16",
-            color: "white",
-            borderRadius: { xs: 2, sm: 3 },
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
-            /* Use svh so that on mobile the dialog fits the visible viewport */
-            maxHeight: { xs: "calc(100svh - 32px)", sm: "92svh" },
-            height: { xs: "calc(100svh - 32px)", sm: "92svh" },
-            margin: { xs: 2, sm: 3 },
-            backgroundImage: "none",
-          },
-        }}
+        className="h-[92dvh] bg-[#090d16]! text-white! border-white/10!"
       >
         {/* Barra Superior do Preview — parte do flex, não rola */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-slate-900/95 border-b border-white/10 backdrop-blur-md shrink-0">
@@ -1267,7 +1138,7 @@ export default function EventsPage() {
             </span>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
-                <span>Pré-visualização em Tempo Real</span>
+                <span>Pré-visualização</span>
                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30 shrink-0">
                   {landingTemplate}
                 </span>
@@ -1310,9 +1181,12 @@ export default function EventsPage() {
             <button
               type="button"
               onClick={() => setPreviewModalOpen(false)}
-              className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label="Fechar pré-visualização"
+              className="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              ✕
+              <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
         </div>
@@ -1339,7 +1213,7 @@ export default function EventsPage() {
             </MobileDeviceFrame>
           )}
         </div>
-      </Dialog>
+      </Modal>
 
       {/* ======================================================== */}
       {/* MODAL: GESTÃO DE CONVIDADOS / INSCRITOS                   */}
@@ -1350,7 +1224,7 @@ export default function EventsPage() {
         maxWidth="md"
       >
         <ModalHeader
-          title="Inscritos no Evento"
+          title="Inscritos no evento"
           subtitle={selectedEventForGuests?.title}
           iconVariant="brand"
           icon={
@@ -1365,12 +1239,12 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyInviteLink(selectedEventForGuests)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60 active:scale-95 transition-all cursor-pointer"
+                  className="btn-secondary h-9! px-3! text-[13px]!"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                   </svg>
-                  <span className="hidden sm:inline">Copiar Convite</span>
+                  <span className="hidden sm:inline">Copiar convite</span>
                 </button>
               )}
 
@@ -1378,12 +1252,12 @@ export default function EventsPage() {
                 type="button"
                 onClick={handleExportGuestsCSV}
                 disabled={guests.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                className="btn-primary h-9! px-3.5! text-[13px]!"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                <span>Exportar CSV</span>
+                <span className="hidden sm:inline">Exportar CSV</span>
               </button>
             </div>
           }
@@ -1391,8 +1265,8 @@ export default function EventsPage() {
 
         <ModalBody>
           {/* Métricas rápidas do evento selecionado */}
-          <div className="grid grid-cols-3 gap-3 my-3">
-            <div className="p-3 rounded-2xl bg-[var(--surface-hover)] border border-[var(--surface-border)] text-center">
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="p-3 rounded-2xl bg-[var(--table-head)] border border-[var(--card-border)] text-center">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
                 Inscritos
               </span>
@@ -1401,20 +1275,20 @@ export default function EventsPage() {
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[var(--surface-hover)] border border-[var(--surface-border)] text-center">
+            <div className="p-3 rounded-2xl bg-[var(--table-head)] border border-[var(--card-border)] text-center">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                Presenças Confirmadas
+                Presenças
               </span>
-              <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <div className="text-lg font-extrabold text-brand-700 dark:text-brand-300 mt-0.5">
                 {guests.filter((g) => g.status === "presente").length}
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[var(--surface-hover)] border border-[var(--surface-border)] text-center">
+            <div className="p-3 rounded-2xl bg-[var(--table-head)] border border-[var(--card-border)] text-center">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                Vagas Restantes
+                Vagas restantes
               </span>
-              <div className="text-lg font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">
+              <div className="text-lg font-extrabold text-coral-700 dark:text-coral-400 mt-0.5">
                 {Math.max(
                   0,
                   (selectedEventForGuests?.maxTickets || 0) -
@@ -1425,24 +1299,29 @@ export default function EventsPage() {
           </div>
 
           {/* Filtro de busca de convidados */}
-          <div className="flex flex-col sm:flex-row items-center gap-2 my-3">
-            <input
-              type="text"
-              placeholder="Buscar por nome, e-mail ou código do ingresso..."
-              value={guestSearch}
-              onChange={(e) => setGuestSearch(e.target.value)}
-              className="flex-1 px-3 py-2 text-xs rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] placeholder-[var(--icon)] focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
+            <span className="relative flex-1">
+              <svg className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Buscar por nome, e-mail ou ingresso..."
+                value={guestSearch}
+                onChange={(e) => setGuestSearch(e.target.value)}
+                className="input h-10! pl-10! text-sm"
+              />
+            </span>
 
             <div className="flex items-center gap-1 shrink-0">
               {["todos", "confirmado", "presente", "cancelado"].map((st) => (
                 <button
                   key={st}
                   onClick={() => setGuestStatusFilter(st)}
-                  className={`px-3 py-1 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                  className={`h-8 px-3 rounded-full text-xs font-semibold capitalize transition-colors cursor-pointer ${
                     guestStatusFilter === st
-                      ? "bg-brand-600 text-white shadow-2xs"
-                      : "bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--text)] border border-[var(--surface-border)]"
+                      ? "bg-brand-600 text-white dark:bg-brand-500 dark:text-[#04201d]"
+                      : "text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)]"
                   }`}
                 >
                   {st}
@@ -1454,16 +1333,16 @@ export default function EventsPage() {
           {/* Tabela de Inscritos */}
           {loadingGuests ? (
             <div className="flex items-center justify-center py-12">
-              <CircularProgress size={28} sx={{ color: "#9333ea" }} />
+              <Spinner className="w-7 h-7 text-[var(--accent)]" />
             </div>
           ) : filteredGuests.length === 0 ? (
             <div className="text-center py-12 text-[var(--muted)] text-sm">
               Nenhum participante encontrado com os filtros atuais.
             </div>
           ) : (
-            <div className="rounded-xl border border-[var(--surface-border)] overflow-x-auto">
+            <div className="rounded-xl border border-[var(--card-border)] overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--surface-hover)] border-b border-[var(--surface-border)] text-[var(--muted)] font-semibold uppercase tracking-wider">
+                <thead className="bg-[var(--table-head)] border-b border-[var(--card-border)] text-[var(--muted)] font-semibold uppercase tracking-wider">
                   <tr>
                     <th className="py-2.5 px-3">Convidado</th>
                     <th className="py-2.5 px-3">Telefone</th>
@@ -1472,7 +1351,7 @@ export default function EventsPage() {
                     {isAdmin && <th className="py-2.5 px-3 text-right">Ações</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--surface-border)]">
+                <tbody className="divide-y divide-[var(--card-border)]">
                   {filteredGuests.map((guest) => (
                     <tr key={guest.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                       <td className="py-2.5 px-3">
@@ -1494,9 +1373,9 @@ export default function EventsPage() {
                         <span
                           className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize ${
                             guest.status === "presente"
-                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                              ? "bg-brand-500/15 text-brand-700 dark:text-brand-300"
                               : guest.status === "confirmado"
-                              ? "bg-brand-500/15 text-brand-600 dark:text-brand-400"
+                              ? "bg-[var(--table-head)] text-[var(--text)] border border-[var(--card-border)]"
                               : "bg-red-500/15 text-red-600 dark:text-red-400"
                           }`}
                         >
@@ -1512,8 +1391,8 @@ export default function EventsPage() {
                               onClick={() => handleToggleGuestPresence(guest)}
                               className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                                 guest.status === "presente"
-                                  ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
-                                  : "bg-brand-600 hover:bg-brand-700 text-white shadow-2xs active:scale-95"
+                                  ? "bg-brand-500/15 text-brand-700 dark:text-brand-300 hover:bg-brand-500/25"
+                                  : "bg-brand-600 hover:bg-brand-700 text-white dark:bg-brand-500 dark:text-[#04201d] active:scale-95"
                               }`}
                             >
                               {guest.status === "presente" ? (
@@ -1528,8 +1407,7 @@ export default function EventsPage() {
                               )}
                             </button>
 
-                            <Tooltip title="Remover Inscrição (libera 1 vaga)">
-                              <button
+                            <button title="Remover Inscrição (libera 1 vaga)" aria-label="Remover Inscrição (libera 1 vaga)"
                                 type="button"
                                 onClick={() => handleDeleteGuest(guest)}
                                 className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors cursor-pointer"
@@ -1538,7 +1416,6 @@ export default function EventsPage() {
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                               </button>
-                            </Tooltip>
                           </div>
                         </td>
                       )}
@@ -1553,7 +1430,6 @@ export default function EventsPage() {
           <ModalButton
             variant="secondary"
             onClick={() => setGuestsModalOpen(false)}
-            className="w-full sm:w-auto"
           >
             Fechar
           </ModalButton>
@@ -1567,10 +1443,10 @@ export default function EventsPage() {
         open={deleteDialogOpen}
         onClose={() => !deleting && setDeleteDialogOpen(false)}
         onConfirm={handleDeleteEvent}
-        title="Excluir Evento"
+        title="Excluir evento"
         description="Tem certeza que deseja excluir este evento? Esta ação cancelará todas as inscrições registradas nele."
         itemName={eventToDelete?.title}
-        confirmText="Excluir Evento"
+        confirmText="Excluir evento"
         cancelText="Cancelar"
         variant="danger"
         loading={deleting}

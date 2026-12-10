@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "@/src/components/form";
+import PasswordInput from "@/src/components/PasswordInput";
 import PageHeader from "@/src/components/PageHeader";
 import { IconPlus } from "@/src/components/icons";
 import {
@@ -67,7 +68,7 @@ export default function MembersPage() {
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
-      router.push("/OngSelector");
+      router.push("/organizacoes");
       return;
     }
     setOngId(storedOngId);
@@ -133,7 +134,7 @@ export default function MembersPage() {
     }
   };
 
-  // Gerar Link de Convite
+  // Gerar Link de convite
   const handleOpenInviteModal = async () => {
     setInviteModalOpen(true);
     setCopied(false);
@@ -246,7 +247,7 @@ export default function MembersPage() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center h-80 space-y-3">
-        <CircularProgress size={36} sx={{ color: "var(--accent)" }} />
+        <Spinner className="w-9 h-9 text-[var(--accent)]" />
         <p className="text-sm text-[var(--muted)]">Carregando membros da organização...</p>
       </div>
     );
@@ -347,7 +348,7 @@ export default function MembersPage() {
                       <div className="flex items-center gap-2">
                         {isUpdatingThisRole ? (
                           <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                            <CircularProgress size={16} sx={{ color: "var(--accent)" }} />
+                            <Spinner className="w-4 h-4 text-[var(--accent)]" />
                             <span>Atualizando...</span>
                           </div>
                         ) : (
@@ -433,7 +434,7 @@ export default function MembersPage() {
         maxWidth="sm"
       >
         <ModalHeader
-          title="Convidar Membro via Link"
+          title="Convidar por link"
           subtitle="Gere um link seguro para permitir a entrada de novos voluntários na organização."
           iconVariant="brand"
           icon={
@@ -443,33 +444,30 @@ export default function MembersPage() {
           }
           onClose={() => setInviteModalOpen(false)}
         />
-        <ModalBody className="flex flex-col gap-5 *:shrink-0">
+        <ModalBody className="flex flex-col gap-5">
           {generatingInvite ? (
             <div className="flex flex-col items-center justify-center py-10 gap-3">
-              <CircularProgress size={28} sx={{ color: "var(--accent)" }} />
+              <Spinner className="w-7 h-7 text-[var(--accent)]" />
               <span className="text-sm font-medium text-[var(--muted)]">Gerando link seguro...</span>
             </div>
           ) : (
             <>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                  Link de Convite
+                <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                  Link de convite
                 </label>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     readOnly
                     value={inviteUrl}
-                    className="flex-1 h-11 px-3.5 bg-[var(--input)] border border-[var(--input-border)] rounded-xl text-sm text-[var(--text)] select-all focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono"
+                    onFocus={(e) => e.target.select()}
+                    className="input flex-1 font-mono text-[13px] cursor-text! text-[var(--text)]!"
                   />
                   <button
                     type="button"
                     onClick={handleCopyInviteLink}
-                    className={`h-11 px-4 rounded-xl font-semibold text-sm shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
-                      copied
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                        : "bg-brand-600 hover:bg-brand-700 text-white"
-                    }`}
+                    className={`${copied ? "btn-secondary text-brand-700! dark:text-brand-300!" : "btn-primary"} h-[46px]! shrink-0`}
                   >
                     {copied ? (
                       <>
@@ -483,19 +481,19 @@ export default function MembersPage() {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
-                        <span>Copiar Link</span>
+                        <span>Copiar link</span>
                       </>
                     )}
                   </button>
                 </div>
               </div>
 
-              <div className="bg-brand-50 dark:bg-brand-950/30 p-3.5 rounded-xl border border-brand-200 dark:border-brand-900/40 text-xs text-brand-700 dark:text-brand-300 leading-relaxed">
-                <p className="font-bold mb-1.5 flex items-center gap-1.5">
+              <div className="bg-[var(--table-head)] p-4 rounded-xl border border-[var(--card-border)] text-[13px] text-[var(--muted)] leading-relaxed">
+                <p className="font-bold text-[var(--text)] mb-1.5 flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Informações do convite:
+                  Como funciona
                 </p>
                 <ul className="list-disc pl-4 space-y-1">
                   <li>O convite concede a função inicial de <strong>Voluntário</strong>.</li>
@@ -510,7 +508,6 @@ export default function MembersPage() {
           <ModalButton
             variant="secondary"
             onClick={() => setInviteModalOpen(false)}
-            className="w-full sm:w-auto"
           >
             Fechar
           </ModalButton>
@@ -522,7 +519,7 @@ export default function MembersPage() {
         open={inactivateModalOpen}
         onClose={() => !inactivating && setInactivateModalOpen(false)}
         onConfirm={handleConfirmInactivate}
-        title="Inativar Membro"
+        title="Inativar membro"
         description={
           <span>
             Tem certeza que deseja inativar o acesso de{" "}
@@ -534,7 +531,7 @@ export default function MembersPage() {
             <strong>Importante:</strong> O membro não será excluído do banco de dados, mas perderá o acesso imediato à organização. O histórico de tarefas e registros permanecerá intacto.
           </span>
         }
-        confirmText="Sim, Inativar"
+        confirmText="Sim, inativar"
         cancelText="Cancelar"
         variant="danger"
         loading={inactivating}
@@ -555,7 +552,7 @@ export default function MembersPage() {
           className="flex flex-col"
         >
           <ModalHeader
-            title="Cadastrar Novo Voluntário"
+            title="Novo voluntário"
             subtitle="Crie um login direto para o voluntário acessar a organização com a senha temporária definida abaixo."
             iconVariant="brand"
             icon={
@@ -566,10 +563,10 @@ export default function MembersPage() {
             onClose={() => setModalOpen(false)}
             closeDisabled={submitting}
           />
-          <ModalBody className="flex flex-col gap-5 *:shrink-0">
+          <ModalBody className="flex flex-col gap-5">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Nome Completo <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                Nome completo <span className="text-coral-600 dark:text-coral-400">*</span>
               </label>
               <input
                 type="text"
@@ -577,13 +574,13 @@ export default function MembersPage() {
                 placeholder="Ex: Carlos Eduardo da Silva"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
+                className="input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                E-mail de Acesso <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                E-mail de acesso <span className="text-coral-600 dark:text-coral-400">*</span>
               </label>
               <input
                 type="email"
@@ -591,24 +588,23 @@ export default function MembersPage() {
                 placeholder="Ex: voluntario@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
+                className="input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Senha Temporária <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold text-[var(--text)] mb-2">
+                Senha temporária <span className="text-coral-600 dark:text-coral-400">*</span>
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 placeholder="Mínimo de 8 caracteres"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={8}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
+                autoComplete="new-password"
               />
-              <p className="text-[11px] text-[var(--muted)] mt-1.5">
+              <p className="text-xs text-[var(--muted)] mt-2">
                 O voluntário poderá alterar esta senha posteriormente nas configurações de perfil.
               </p>
             </div>
@@ -619,7 +615,6 @@ export default function MembersPage() {
               variant="secondary"
               onClick={() => setModalOpen(false)}
               disabled={submitting}
-              className="w-full sm:w-auto"
             >
               Cancelar
             </ModalButton>
@@ -627,9 +622,8 @@ export default function MembersPage() {
               type="submit"
               variant="primary"
               loading={submitting}
-              className="w-full sm:w-auto"
             >
-              Cadastrar Voluntário
+              Cadastrar voluntário
             </ModalButton>
           </ModalFooter>
         </form>

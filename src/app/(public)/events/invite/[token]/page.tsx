@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "@/src/components/form";
 import { toast } from "sonner";
 import {
   getPublicEventApi,
@@ -103,7 +103,7 @@ export default function PublicEventInvitePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg)] text-[var(--text)] p-4">
-        <CircularProgress size={44} sx={{ color: "var(--accent)" }} />
+        <Spinner className="w-11 h-11 text-[var(--accent)]" />
         <p className="mt-4 text-sm text-[var(--muted)] font-medium">Carregando convite do evento...</p>
       </div>
     );
@@ -390,7 +390,7 @@ export default function PublicEventInvitePage() {
                     className="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2"
                   >
                     {submitting ? (
-                      <CircularProgress size={20} sx={{ color: "white" }} />
+                      <Spinner className="w-5 h-5 text-white" />
                     ) : (
                       <>
                         <span>Garantir Meu Ingresso Gratuito</span>

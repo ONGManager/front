@@ -70,8 +70,10 @@ function Kpi({ label, value, hint, extra }: { label: string; value: React.ReactN
     <article className="card px-5 py-[18px] flex flex-col gap-2 min-w-0">
       <span className="text-sm font-semibold text-[var(--muted)]">{label}</span>
       <span className="flex items-center justify-between gap-3">
-        <span className="text-[28px] leading-none font-extrabold tracking-tight text-[var(--text)] truncate">{value}</span>
-        {extra}
+        <span className="shrink-0 whitespace-nowrap text-[clamp(21px,1.75vw,28px)] leading-none font-extrabold tracking-tight text-[var(--text)]">
+          {value}
+        </span>
+        {extra && <span className="min-w-0 flex justify-end overflow-hidden">{extra}</span>}
       </span>
       <span className="text-[13px] text-[var(--muted)]">{hint}</span>
     </article>
@@ -105,7 +107,7 @@ export default function Dashboard() {
   useEffect(() => {
     const ongId = localStorage.getItem("selectedOngId");
     if (!ongId) {
-      router.push("/OngSelector");
+      router.push("/organizacoes");
       return;
     }
 
@@ -127,7 +129,7 @@ export default function Dashboard() {
         setEvents(eventList);
       } catch {
         toast.error("Erro ao carregar dados do dashboard");
-        router.push("/OngSelector");
+        router.push("/organizacoes");
       } finally {
         setLoading(false);
       }

@@ -2,15 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Button,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  CircularProgress,
-} from "@mui/material";
+import { Field, Select, Spinner } from "@/src/components/form";
 import {
   Modal,
   ModalHeader,
@@ -96,7 +88,7 @@ export default function KanbanPage() {
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
-      router.push("/OngSelector");
+      router.push("/organizacoes");
       return;
     }
     setOngId(storedOngId);
@@ -334,14 +326,14 @@ export default function KanbanPage() {
         }
       />
 
-      <div className="flex flex-row overflow-x-auto gap-4 pb-4 xl:grid xl:grid-cols-4 xl:overflow-x-visible xl:pb-0 items-start">
+      <div className="flex flex-row overflow-x-auto gap-4 pb-4 xl:grid xl:grid-cols-4 xl:overflow-x-visible xl:pb-0 items-stretch">
         {columns.map(({ key, dot }) => {
           const columnTasks = tasks.filter((t) => t.status === key);
           return (
             <section
               key={key}
               aria-label={statusLabels[key]}
-              className="bg-[var(--column)] rounded-[18px] p-3.5 w-[300px] shrink-0 xl:w-auto xl:shrink"
+              className="bg-[var(--column)] rounded-[18px] p-3.5 w-[300px] shrink-0 xl:w-auto xl:shrink flex flex-col min-h-[clamp(360px,calc(100dvh-230px),900px)]"
               onDragOver={handleDragOver}
               onDrop={() => handleDrop(key)}
             >
@@ -350,7 +342,7 @@ export default function KanbanPage() {
                 <span className="flex-1">{statusLabels[key]}</span>
                 <span className="text-[13px] font-semibold text-[var(--muted)] tabular-nums">{columnTasks.length}</span>
               </h2>
-              <div className="flex flex-col gap-2.5 min-h-[120px]">
+              <div className="flex-1 flex flex-col gap-2.5">
                 {columnTasks.map((task) => {
                   const overdue = isTaskOverdue(task);
                   const done = task.status === "concluido";
@@ -438,6 +430,12 @@ export default function KanbanPage() {
                   );
                 })}
 
+                {columnTasks.length === 0 && !(isAdmin && key === "a_fazer") && (
+                  <div className="flex-1 min-h-[120px] rounded-[14px] border border-dashed border-[var(--card-border)] flex items-center justify-center text-[13px] text-[var(--muted)] text-center px-4">
+                    Arraste uma tarefa para cá
+                  </div>
+                )}
+
                 {isAdmin && key === "a_fazer" && (
                   <button
                     type="button"
@@ -460,7 +458,7 @@ export default function KanbanPage() {
         maxWidth="md"
       >
         <ModalHeader
-          title={editingTask ? "Editar Tarefa" : "Nova Tarefa"}
+          title={editingTask ? "Editar tarefa" : "Nova tarefa"}
           subtitle={
             editingTask
               ? "Atualize as informações, prazos e responsáveis da tarefa."
@@ -474,153 +472,83 @@ export default function KanbanPage() {
           }
           onClose={() => setModalOpen(false)}
         />
-        <ModalBody className="flex flex-col gap-5 *:shrink-0">
-          <TextField
-            label="Título da Tarefa *"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            fullWidth
-            required
-            placeholder="Ex: Elaborar relatório mensal de doações"
-            sx={{
-              "& .MuiInputLabel-root": { color: "var(--muted)" },
-              "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-              "& .MuiOutlinedInput-root": {
-                color: "var(--text)",
-                bgcolor: "var(--input)",
-                borderRadius: 2,
-                "& fieldset": { borderColor: "var(--input-border)" },
-                "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                "&.Mui-focused fieldset": { borderColor: "var(--input-ring)" },
-              },
-            }}
-          />
+        <ModalBody className="flex flex-col gap-5">
+          <Field label="Título" required htmlFor="task-title">
+            <input
+              id="task-title"
+              className="input"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              placeholder="Ex.: Elaborar relatório mensal de doações"
+            />
+          </Field>
 
-          <TextField
-            label="Descrição Detalhada"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            fullWidth
-            multiline
-            rows={3}
-            placeholder="Instruções, links ou critérios de entrega..."
-            sx={{
-              "& .MuiInputLabel-root": { color: "var(--muted)" },
-              "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-              "& .MuiOutlinedInput-root": {
-                color: "var(--text)",
-                bgcolor: "var(--input)",
-                borderRadius: 2,
-                "& fieldset": { borderColor: "var(--input-border)" },
-                "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                "&.Mui-focused fieldset": { borderColor: "var(--input-ring)" },
-              },
-            }}
-          />
+          <Field label="Descrição" optional htmlFor="task-desc">
+            <textarea
+              id="task-desc"
+              className="input"
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Instruções, links ou critérios de entrega..."
+            />
+          </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormControl fullWidth>
-              <InputLabel sx={{ color: "var(--muted)" }}>Prioridade</InputLabel>
+            <Field label="Prioridade" htmlFor="task-priority">
               <Select
+                id="task-priority"
                 value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                label="Prioridade"
-                sx={{
-                  color: "var(--text)",
-                  bgcolor: "var(--input)",
-                  borderRadius: 2,
-                  "& .MuiOutlinedInput-notchedOutline": {
-                    borderColor: "var(--input-border)",
-                  },
-                  "&:hover .MuiOutlinedInput-notchedOutline": {
-                    borderColor: "var(--input-hover)",
-                  },
-                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                    borderColor: "var(--input-ring)",
-                  },
-                }}
-              >
-                <MenuItem value="baixa">Baixa</MenuItem>
-                <MenuItem value="media">Média</MenuItem>
-                <MenuItem value="alta">Alta</MenuItem>
-                <MenuItem value="urgente">Urgente</MenuItem>
-              </Select>
-            </FormControl>
+                onChange={setPriority}
+                options={[
+                  { value: "baixa", label: "Baixa", dot: "bg-slate-400" },
+                  { value: "media", label: "Média", dot: "bg-brand-500" },
+                  { value: "alta", label: "Alta", dot: "bg-coral-500" },
+                  { value: "urgente", label: "Urgente", dot: "bg-red-500" },
+                ]}
+              />
+            </Field>
 
-            <TextField
-              label="Prazo de Conclusão"
-              type="date"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              sx={{
-                "& .MuiInputLabel-root": { color: "var(--muted)" },
-                "& .MuiInputLabel-root.Mui-focused": { color: "var(--text)" },
-                "& .MuiOutlinedInput-root": {
-                  color: "var(--text)",
-                  bgcolor: "var(--input)",
-                  borderRadius: 2,
-                  "& fieldset": { borderColor: "var(--input-border)" },
-                  "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                  "&.Mui-focused fieldset": { borderColor: "var(--input-ring)" },
-                },
-              }}
-            />
+            <Field label="Prazo" optional htmlFor="task-deadline">
+              <input
+                id="task-deadline"
+                type="date"
+                className="input"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+              />
+            </Field>
           </div>
 
-          <FormControl fullWidth>
-            <InputLabel sx={{ color: "var(--muted)" }}>Responsável pela Tarefa</InputLabel>
+          <Field label="Responsável" htmlFor="task-assignee">
             <Select
+              id="task-assignee"
               value={assignedToId}
-              onChange={(e) => setAssignedToId(e.target.value)}
-              label="Responsável pela Tarefa"
-              sx={{
-                color: "var(--text)",
-                bgcolor: "var(--input)",
-                borderRadius: 2,
-                "& .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--input-border)",
-                },
-                "&:hover .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--input-hover)",
-                },
-                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                  borderColor: "var(--input-ring)",
-                },
-              }}
-            >
-              <MenuItem value="">Ninguém (Não atribuído)</MenuItem>
-              {members.map((m) => (
-                <MenuItem key={m.user.id} value={m.user.id}>
-                  {m.user.name} (
-                  {m.role === "admin"
-                    ? "Admin"
-                    : m.role === "finance_manager"
-                      ? "Gestor Financeiro"
-                      : "Voluntário"}
-                  )
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+              onChange={setAssignedToId}
+              placeholder="Ninguém atribuído"
+              options={[
+                { value: "", label: "Ninguém atribuído" },
+                ...members.map((m) => ({
+                  value: m.user.id,
+                  label: m.user.name,
+                  description:
+                    m.role === "admin" ? "Administrador" : m.role === "finance_manager" ? "Gestor financeiro" : "Voluntário",
+                })),
+              ]}
+            />
+          </Field>
         </ModalBody>
         <ModalFooter>
           <ModalButton
             type="button"
             variant="secondary"
             onClick={() => setModalOpen(false)}
-            className="w-full sm:w-auto"
           >
             Cancelar
           </ModalButton>
-          <ModalButton
-            type="button"
-            variant="primary"
-            onClick={handleSubmit}
-            className="w-full sm:w-auto"
-          >
-            {editingTask ? "Salvar Alterações" : "Criar Tarefa"}
+          <ModalButton type="button" variant="primary" onClick={handleSubmit}>
+            {editingTask ? "Salvar alterações" : "Criar tarefa"}
           </ModalButton>
         </ModalFooter>
       </Modal>
@@ -632,7 +560,7 @@ export default function KanbanPage() {
         maxWidth="md"
       >
         <ModalHeader
-          title="Detalhes da Tarefa"
+          title="Detalhes da tarefa"
           subtitle={selectedTaskDetails ? selectedTaskDetails.title : "Informações completas e histórico"}
           iconVariant="blue"
           icon={
@@ -645,13 +573,13 @@ export default function KanbanPage() {
         <ModalBody className="space-y-5">
           {detailsLoading ? (
             <div className="flex flex-col items-center justify-center py-12 gap-3">
-              <CircularProgress size={28} sx={{ color: "var(--accent)" }} />
+              <Spinner className="w-7 h-7 text-[var(--accent)]" />
               <span className="text-sm font-medium text-[var(--muted)]">Carregando detalhes da tarefa...</span>
             </div>
           ) : selectedTaskDetails ? (
             <div className="space-y-5">
               {/* Título e Descrição */}
-              <div className="p-4 rounded-xl bg-[var(--surface-hover)] border border-[var(--surface-border)]">
+              <div className="p-4 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)]">
                 <h4 className="font-bold text-lg text-[var(--text)]">
                   {selectedTaskDetails.title}
                 </h4>
@@ -668,7 +596,7 @@ export default function KanbanPage() {
 
               {/* Cards de Métricas / Status */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                <div className="p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--surface-border)]">
+                <div className="p-3 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)]">
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Status
                   </span>
@@ -687,7 +615,7 @@ export default function KanbanPage() {
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--surface-border)]">
+                <div className="p-3 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)]">
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Prioridade
                   </span>
@@ -699,14 +627,14 @@ export default function KanbanPage() {
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
                         : selectedTaskDetails.priority === "media"
                         ? "bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300"
-                        : "bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     {priorityLabels[selectedTaskDetails.priority] || selectedTaskDetails.priority}
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--surface-border)]">
+                <div className="p-3 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)]">
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Prazo
                   </span>
@@ -717,7 +645,7 @@ export default function KanbanPage() {
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--surface-border)]">
+                <div className="p-3 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)]">
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Responsável
                   </span>
@@ -733,10 +661,10 @@ export default function KanbanPage() {
                   <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Histórico de Alterações
+                  Histórico de alterações
                 </h5>
                 {selectedTaskDetails.history.length === 0 ? (
-                  <p className="text-xs text-[var(--muted)] italic p-3 rounded-xl bg-[var(--surface-hover)] border border-[var(--surface-border)] text-center">
+                  <p className="text-xs text-[var(--muted)] italic p-3 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)] text-center">
                     Nenhuma alteração registrada até o momento.
                   </p>
                 ) : (
@@ -779,7 +707,6 @@ export default function KanbanPage() {
           <ModalButton
             variant="secondary"
             onClick={() => setDetailsModalOpen(false)}
-            className="w-full sm:w-auto"
           >
             Fechar
           </ModalButton>
@@ -791,10 +718,10 @@ export default function KanbanPage() {
         open={deleteDialogOpen}
         onClose={() => !deleting && setDeleteDialogOpen(false)}
         onConfirm={handleDelete}
-        title="Excluir Tarefa"
+        title="Excluir tarefa"
         description="Tem certeza que deseja excluir essa tarefa? Essa ação não pode ser desfeita e removerá o histórico registrado."
         itemName={taskToDelete?.title}
-        confirmText="Excluir Tarefa"
+        confirmText="Excluir tarefa"
         cancelText="Cancelar"
         variant="danger"
         loading={deleting}

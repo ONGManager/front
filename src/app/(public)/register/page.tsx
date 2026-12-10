@@ -251,7 +251,6 @@ export default function Register() {
     <AuthCard
       title="Cadastre sua organização"
       subtitle="Comece a gerenciar tarefas, finanças e eventos em minutos."
-      maxWidth={460}
       footer={
         <>
           Já tem uma conta?{" "}

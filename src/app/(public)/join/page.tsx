@@ -111,7 +111,6 @@ function JoinContent() {
     <AuthCard
       title="Você foi convidado!"
       subtitle="Faça parte da equipe e colabore com quem transforma."
-      maxWidth={460}
     >
       <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--table-head)] p-5 flex items-start gap-4">
         <span className="w-12 h-12 rounded-xl bg-coral-500 text-white font-extrabold flex items-center justify-center shrink-0">

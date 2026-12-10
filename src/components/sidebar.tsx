@@ -90,7 +90,7 @@ export default function Sidebar({ userRole = "member", ongName = "", isOpen = fa
 
       <nav
         aria-label="Menu principal"
-        className={`fixed inset-y-0 left-0 z-50 w-[272px] h-screen bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] flex flex-col gap-[22px] px-4 py-6 overflow-y-auto transition-transform duration-300 ease-in-out
+        className={`fixed inset-y-0 left-0 z-50 w-[272px] h-dvh bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] flex flex-col gap-[clamp(10px,2.2vh,22px)] px-4 py-[clamp(12px,2.6vh,24px)] overflow-y-auto transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
         {/* Logo */}
@@ -114,9 +114,9 @@ export default function Sidebar({ userRole = "member", ongName = "", isOpen = fa
 
         {/* Organização atual (troca de organização) */}
         <Link
-          href="/OngSelector"
+          href="/organizacoes"
           onClick={onClose}
-          className="flex items-center gap-3 p-3 rounded-[14px] border border-[var(--sidebar-border)] bg-[var(--sidebar-card)] hover:brightness-110 transition"
+          className="flex items-center gap-3 p-[clamp(8px,1.4vh,12px)] rounded-[14px] border border-[var(--sidebar-border)] bg-[var(--sidebar-card)] hover:brightness-110 transition"
           title="Trocar organização"
         >
           <span className="w-[38px] h-[38px] rounded-[10px] bg-gradient-to-br from-coral-500 to-coral-600 text-[#3b1408] font-extrabold text-[15px] flex items-center justify-center shrink-0">
@@ -147,7 +147,7 @@ export default function Sidebar({ userRole = "member", ongName = "", isOpen = fa
                     href={item.href}
                     onClick={onClose}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-[15px] transition-colors
+                    className={`relative flex items-center gap-3 px-3 py-[clamp(6px,1.15vh,10px)] rounded-[10px] text-[15px] transition-colors
                       ${
                         active
                           ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-text)] font-bold"
@@ -169,9 +169,9 @@ export default function Sidebar({ userRole = "member", ongName = "", isOpen = fa
         })}
 
         {/* Rodapé */}
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-[clamp(8px,1.4vh,12px)]">
           {isAdmin && (
-            <div className="bg-[var(--sidebar-card)] rounded-[14px] p-4 flex flex-col gap-2">
+            <div className="bg-[var(--sidebar-card)] rounded-[14px] p-4 flex flex-col gap-2 [@media(max-height:820px)]:hidden">
               <span className="text-sm font-bold text-[var(--sidebar-text)]">Convide sua equipe</span>
               <span className="text-[13px] leading-snug text-[var(--sidebar-card-text)]">
                 Voluntários e colaboradores entram com um link.

@@ -3,8 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import AuthShell from "../components/AuthShell";
-import LogoSocialElo from "../components/LogoSocialElo";
+import AuthShell, { AuthCardBody } from "../components/AuthShell";
 import { IconBuilding, IconLock, IconMail } from "../components/icons";
 import LoadingScreen from "@/src/components/LoadingScreen";
 import { loginApi, getMeApi } from "../services/authService";
@@ -26,7 +25,7 @@ function HomeContent() {
       try {
         const user = await getMeApi();
         if (user) {
-          router.push(redirectUrl || "/OngSelector");
+          router.push(redirectUrl || "/organizacoes");
         }
       } catch {
         // Not logged in, stay on login page
@@ -44,7 +43,7 @@ function HomeContent() {
     try {
       await loginApi(email, password);
       toast.success("Login realizado com sucesso!");
-      router.push(redirectUrl || "/OngSelector");
+      router.push(redirectUrl || "/organizacoes");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "E-mail ou senha inválidos.",
@@ -60,18 +59,12 @@ function HomeContent() {
 
   return (
     <AuthShell>
-      <div className="w-full max-w-[420px]">
-        {/* Logo só no celular (no desktop está no painel da esquerda) */}
-        <div className="lg:hidden flex justify-center mb-6">
-          <LogoSocialElo size={44} withWordmark className="text-[var(--text)]" />
-        </div>
-
-        <form onSubmit={handleSubmit} className="card p-8 md:p-10 shadow-[0_12px_40px_rgba(15,61,58,0.08)] flex flex-col gap-5">
-          <div>
-            <h2 className="text-[28px] font-extrabold tracking-tight text-[var(--text)]">Bem-vindo de volta</h2>
-            <p className="text-[15px] text-[var(--muted)] mt-1">Entre para acessar a sua organização.</p>
-          </div>
-
+      <AuthCardBody
+        as="form"
+        onSubmit={handleSubmit}
+        title="Bem-vindo de volta"
+        subtitle="Entre para acessar a sua organização."
+      >
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--text)]">E-mail</span>
             <span className="relative">
@@ -147,11 +140,10 @@ function HomeContent() {
             Cadastrar minha organização
           </Link>
 
-          <p className="text-center text-[13px] text-[var(--muted)] leading-snug">
+          <p className="auth-hint text-center text-[13px] text-[var(--muted)] leading-snug">
             Recebeu um convite? Use o link enviado por e-mail para entrar na equipe.
           </p>
-        </form>
-      </div>
+      </AuthCardBody>
     </AuthShell>
   );
 }

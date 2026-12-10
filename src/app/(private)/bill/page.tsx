@@ -7,13 +7,7 @@ import {
   type Financial,
   type FinancialSummary,
 } from "@/src/services/financialService";
-import {
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-} from "@mui/material";
+import { Field, Select } from "@/src/components/form";
 import {
   Modal,
   ModalHeader,
@@ -82,7 +76,7 @@ export default function Bill() {
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
-      router.push("/OngSelector");
+      router.push("/organizacoes");
       return;
     }
     setOngId(storedOngId);
@@ -523,7 +517,7 @@ export default function Bill() {
         preventClose={submitting}
       >
         <ModalHeader
-          title={isEditMode ? "Editar Conta" : "Adicionar Nova Conta"}
+          title={isEditMode ? "Editar lançamento" : "Novo lançamento"}
           subtitle={
             isEditMode
               ? "Modifique os valores, categoria e status do lançamento financeiro."
@@ -538,209 +532,120 @@ export default function Bill() {
           onClose={handleModalClose}
           closeDisabled={submitting}
         />
-        <ModalBody>
-          <div className="mt-4">
-            <div className="flex flex-col gap-5">
-              <TextField
-                label="Descrição"
-                value={formData.description}
-                onChange={(e) =>
-                  handleFormChange("description", e.target.value)
-                }
-                fullWidth
-                required
-                placeholder="Ex: Aluguel do espaço, Doação recebida"
-                disabled={submitting}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--text)",
-                  },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 48,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  },
-                }}
-              />
-
-              <FormControl fullWidth sx={{ minHeight: 48 }}>
-                <InputLabel sx={{ color: "var(--muted)" }}>Tipo</InputLabel>
-                <Select
-                  value={formData.type}
-                  onChange={(e) => handleFormChange("type", e.target.value)}
-                  label="Tipo"
+        <ModalBody className="flex flex-col gap-5">
+          <Field label="Tipo">
+            <div role="radiogroup" className="grid grid-cols-2 gap-2 p-1 rounded-[14px] bg-[var(--table-head)] border border-[var(--card-border)]">
+              {([
+                { v: "receita", label: "Receita", sign: "+", on: "bg-brand-600 text-white dark:bg-brand-500 dark:text-[#04201d] shadow-sm" },
+                { v: "despesa", label: "Despesa", sign: "−", on: "bg-coral-600 text-white dark:bg-coral-500 dark:text-[#3b1408] shadow-sm" },
+              ] as const).map((t) => (
+                <button
+                  key={t.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={formData.type === t.v}
                   disabled={submitting}
-                  sx={{
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 48,
-                    "& .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "var(--input-border)",
-                    },
-                    "&:hover .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "var(--input-hover)",
-                    },
-                    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  }}
+                  onClick={() => handleFormChange("type", t.v)}
+                  className={`h-10 rounded-[10px] text-sm font-bold transition cursor-pointer ${
+                    formData.type === t.v ? t.on : "text-[var(--muted)] hover:text-[var(--text)]"
+                  }`}
                 >
-                  <MenuItem value="receita">+ Receita</MenuItem>
-                  <MenuItem value="despesa">- Despesa</MenuItem>
-                </Select>
-              </FormControl>
+                  {t.sign} {t.label}
+                </button>
+              ))}
+            </div>
+          </Field>
 
-              <TextField
-                label="Valor (R$)"
-                type="text"
-                inputMode="decimal"
-                value={formData.amount}
-                onChange={(e) =>
-                  handleFormChange("amount", formatMoneyInput(e.target.value))
-                }
-                fullWidth
-                required
-                placeholder="0,00"
-                disabled={submitting}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--text)",
-                  },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 48,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  },
-                }}
-              />
+          <Field label="Descrição" required htmlFor="fin-desc">
+            <input
+              id="fin-desc"
+              className="input"
+              value={formData.description}
+              onChange={(e) => handleFormChange("description", e.target.value)}
+              required
+              placeholder="Ex.: Aluguel do espaço, doação recebida"
+              disabled={submitting}
+            />
+          </Field>
 
-              <FormControl fullWidth sx={{ minHeight: 48 }}>
-                <InputLabel sx={{ color: "var(--muted)" }}>Status</InputLabel>
-                <Select
-                  value={formData.status}
-                  onChange={(e) => handleFormChange("status", e.target.value)}
-                  label="Status"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Valor" required htmlFor="fin-amount">
+              <span className="relative block">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--muted)] pointer-events-none">
+                  R$
+                </span>
+                <input
+                  id="fin-amount"
+                  className="input pl-10 tabular-nums"
+                  inputMode="decimal"
+                  value={formData.amount}
+                  onChange={(e) => handleFormChange("amount", formatMoneyInput(e.target.value))}
+                  required
+                  placeholder="0,00"
                   disabled={submitting}
-                  sx={{
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 48,
-                    "& .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "var(--input-border)",
-                    },
-                    "&:hover .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "var(--input-hover)",
-                    },
-                    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  }}
-                >
-                  <MenuItem value="confirmado">Confirmado</MenuItem>
-                  <MenuItem value="pendente">Pendente</MenuItem>
-                </Select>
-              </FormControl>
+                />
+              </span>
+            </Field>
 
-              <TextField
-                label="Categoria"
-                value={formData.category}
-                onChange={(e) => handleFormChange("category", e.target.value)}
-                fullWidth
-                required
-                placeholder="Ex: Aluguel, Salário, Doação"
-                disabled={submitting}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--text)",
-                  },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 48,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  },
-                }}
-              />
-
-              <TextField
-                label="Data"
+            <Field label="Data" required htmlFor="fin-date">
+              <input
+                id="fin-date"
                 type="date"
+                className="input"
                 value={formData.date}
                 onChange={(e) => handleFormChange("date", e.target.value)}
-                fullWidth
                 required
-                InputLabelProps={{ shrink: true }}
                 disabled={submitting}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--text)",
-                  },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 48,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  },
-                }}
               />
+            </Field>
 
-              <TextField
-                label="Notas (opcional)"
-                value={formData.notes}
-                onChange={(e) => handleFormChange("notes", e.target.value)}
-                fullWidth
-                multiline
-                rows={3}
-                placeholder="Observações adicionais..."
+            <Field label="Categoria" required htmlFor="fin-category">
+              <input
+                id="fin-category"
+                className="input"
+                list="fin-categories"
+                value={formData.category}
+                onChange={(e) => handleFormChange("category", e.target.value)}
+                required
+                placeholder="Ex.: Aluguel, doação"
                 disabled={submitting}
-                sx={{
-                  "& .MuiInputLabel-root": { color: "var(--muted)" },
-                  "& .MuiInputLabel-root.Mui-focused": {
-                    color: "var(--text)",
-                  },
-                  "& .MuiOutlinedInput-root": {
-                    color: "var(--text)",
-                    bgcolor: "var(--input)",
-                    borderRadius: 1,
-                    minHeight: 78,
-                    "& fieldset": { borderColor: "var(--input-border)" },
-                    "&:hover fieldset": { borderColor: "var(--input-hover)" },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "var(--input-ring)",
-                    },
-                  },
-                }}
               />
-            </div>
+              <datalist id="fin-categories">
+                {[...new Set(financials.map((f) => f.category).filter(Boolean))].map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </Field>
+
+            <Field label="Status" htmlFor="fin-status">
+              <Select
+                id="fin-status"
+                value={formData.status}
+                onChange={(v) => handleFormChange("status", v)}
+                disabled={submitting}
+                options={[
+                  {
+                    value: "confirmado",
+                    label: formData.type === "receita" ? "Recebido" : "Pago",
+                    dot: "bg-brand-500",
+                  },
+                  { value: "pendente", label: "Pendente", dot: "bg-amber-500" },
+                ]}
+              />
+            </Field>
           </div>
+
+          <Field label="Observações" optional htmlFor="fin-notes">
+            <textarea
+              id="fin-notes"
+              className="input"
+              rows={3}
+              value={formData.notes}
+              onChange={(e) => handleFormChange("notes", e.target.value)}
+              placeholder="Observações adicionais..."
+              disabled={submitting}
+            />
+          </Field>
         </ModalBody>
         <ModalFooter>
           <ModalButton
@@ -748,7 +653,6 @@ export default function Bill() {
             variant="secondary"
             onClick={closeModal}
             disabled={submitting}
-            className="w-full sm:w-auto"
           >
             Cancelar
           </ModalButton>
@@ -757,9 +661,8 @@ export default function Bill() {
             variant="primary"
             onClick={handleSubmit}
             loading={submitting}
-            className="w-full sm:w-auto"
           >
-            {isEditMode ? "Salvar Alterações" : "Adicionar Movimento"}
+            {isEditMode ? "Salvar alterações" : "Adicionar lançamento"}
           </ModalButton>
         </ModalFooter>
       </Modal>
@@ -769,14 +672,14 @@ export default function Bill() {
         open={deleteDialogOpen}
         onClose={closeDeleteDialog}
         onConfirm={handleDelete}
-        title="Excluir Movimento"
-        description="Tem certeza que deseja excluir esse movimento financeiro? Essa ação não pode ser desfeita."
+        title="Excluir lançamento"
+        description="Tem certeza que deseja excluir este lançamento? Essa ação não pode ser desfeita."
         itemName={
           financialToDelete
             ? `${financialToDelete.description} - ${formatCurrency(Number(financialToDelete.amount))}`
             : undefined
         }
-        confirmText="Excluir Movimento"
+        confirmText="Excluir lançamento"
         cancelText="Cancelar"
         variant="danger"
         loading={deleting}

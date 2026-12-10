@@ -23,8 +23,8 @@ export default function PrivateLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Páginas que não precisam de organização selecionada
-  const noOngRequiredPaths = ["/OngSelector"];
-  const isOngSelectorPage = noOngRequiredPaths.includes(pathname);
+  const noOngRequiredPaths = ["/organizacoes"];
+  const isSeletorPage = noOngRequiredPaths.includes(pathname);
 
   useEffect(() => {
     const ongId = localStorage.getItem("selectedOngId");
@@ -33,9 +33,9 @@ export default function PrivateLayout({
       setHasOngSelected(false);
       setLoading(false);
 
-      // Se não está no OngSelector e não tem organização, redireciona
-      if (!isOngSelectorPage) {
-        router.push("/OngSelector");
+      // Se não está no seletor de organização e não tem organização, redireciona
+      if (!isSeletorPage) {
+        router.push("/organizacoes");
       }
       return;
     }
@@ -49,20 +49,20 @@ export default function PrivateLayout({
         setOngName(ongData.name ?? "");
       } catch (err) {
         localStorage.removeItem("selectedOngId");
-        router.push("/OngSelector");
+        router.push("/organizacoes");
       } finally {
         setLoading(false);
       }
     }
     loadOngRole();
-  }, [router, pathname, isOngSelectorPage]);
+  }, [router, pathname, isSeletorPage]);
 
   if (loading) {
     return <LoadingScreen text="Carregando informações da organização..." />;
   }
 
-  // Se está no OngSelector OU não tem organização selecionada, mostra sem sidebar
-  if (isOngSelectorPage || !hasOngSelected) {
+  // Se está no seletor de organização OU não tem organização selecionada, mostra sem sidebar
+  if (isSeletorPage || !hasOngSelected) {
     return <>{children}</>;
   }
 
