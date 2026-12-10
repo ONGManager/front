@@ -1,9 +1,8 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { logoutApi } from "../services/authService";
-import Logo from "../assets/Logo.png";
+import LogoSocialElo from "./LogoSocialElo";
 
 interface SidebarProps {
   userRole?: string;
@@ -58,25 +57,15 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[220px] min-w-[220px] h-screen bg-[var(--surface)] border-r border-[var(--surface-border)] flex flex-col px-3 py-4 gap-0.5 overflow-y-auto transition-transform duration-300 ease-in-out
+        className={`fixed inset-y-0 left-0 z-50 w-[220px] min-w-[220px] h-screen bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] flex flex-col px-3 py-4 gap-0.5 overflow-y-auto transition-transform duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between px-2 pb-4 mb-2 border-b border-[var(--surface-border)]">
+        <div className="flex items-center justify-between px-2 pb-4 mb-2 border-b border-[var(--sidebar-border)]">
           <div className="flex items-center gap-2">
-            {/* Símbolo da logo: recorte da parte esquerda de Logo.png, em fundo branco para ler bem nos dois temas */}
-            <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0 shadow-sm">
-              <div className="w-[30px] h-[30px] overflow-hidden">
-                <Image
-                  src={Logo}
-                  alt="Logo SocialElo"
-                  priority
-                  className="h-[30px] w-auto max-w-none"
-                />
-              </div>
-            </div>
-            <span className="text-[18px] font-semibold text-[var(--accent)] tracking-tight">
-              SocialElo
+            <LogoSocialElo size={32} tone="onDark" />
+            <span className="text-[18px] font-semibold text-[var(--sidebar-text)] tracking-tight">
+              Social<span className="text-coral-400">Elo</span>
             </span>
           </div>
 
@@ -84,7 +73,7 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
           {onClose && (
             <button
               onClick={onClose}
-              className="md:hidden w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[var(--surface-hover)] text-[var(--icon)] cursor-pointer"
+              className="md:hidden w-7 h-7 rounded-lg flex items-center justify-center hover:bg-[var(--sidebar-hover)] text-[var(--sidebar-muted)] cursor-pointer"
               aria-label="Fechar menu"
             >
               <svg
@@ -109,8 +98,8 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
           <span
             className={`text-xs px-2 py-1 rounded-full ${
               isAdmin
-                ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                : "bg-[var(--surface-hover)] text-[var(--muted)]"
+                ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)]"
+                : "bg-[var(--sidebar-hover)] text-[var(--sidebar-muted)]"
             }`}
           >
             {isAdmin ? "Administrador" : "Voluntário"}
@@ -129,8 +118,8 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
               className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors
                 ${
                   active
-                    ? "bg-[var(--accent-soft)] text-[var(--surdfa)] font-medium"
-                    : "text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+                    ? "bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)] font-medium"
+                    : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"
                 }`}
             >
               {item.label}
@@ -139,18 +128,18 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
         })}
 
         {/* Rodapé */}
-        <div className="mt-auto pt-3 border-t border-[var(--surface-border)] flex flex-col gap-0.5">
+        <div className="mt-auto pt-3 border-t border-[var(--sidebar-border)] flex flex-col gap-0.5">
           <Link
             href="/OngSelector"
             onClick={onClose}
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-colors"
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)] transition-colors"
           >
             Trocar Organização
           </Link>
 
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--muted)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)] transition-colors w-full text-left cursor-pointer"
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--sidebar-muted)] hover:bg-red-500/15 hover:text-red-300 transition-colors w-full text-left cursor-pointer"
           >
             Sair
           </button>
@@ -158,7 +147,7 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
           <Link
             href="/profile"
             onClick={onClose}
-            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-colors"
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)] transition-colors"
           >
             Perfil
           </Link>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="se-top"><rect x="0" y="0" width="64" height="32"/></clipPath>
+    <clipPath id="se-bot"><rect x="0" y="32" width="64" height="32"/></clipPath>
+    <mask id="se-cut-b" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <ellipse cx="22" cy="32" rx="15" ry="10" stroke="#000" stroke-width="10" clip-path="url(#se-top)"/>
+    </mask>
+    <mask id="se-cut-a" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <ellipse cx="42" cy="32" rx="15" ry="10" stroke="#000" stroke-width="10" clip-path="url(#se-bot)"/>
+    </mask>
+  </defs>
+  <g transform="rotate(-30 32 32)" stroke-width="5.5">
+    <g mask="url(#se-cut-a)"><ellipse cx="22" cy="32" rx="15" ry="10" stroke="#0F766E"/></g>
+    <g mask="url(#se-cut-b)"><ellipse cx="42" cy="32" rx="15" ry="10" stroke="#F2734F"/></g>
+  </g>
+</svg>

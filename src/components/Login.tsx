@@ -1,5 +1,4 @@
-import Logo from "../assets/Logo.png";
-import Image from "next/image";
+import LogoSocialElo from "./LogoSocialElo";
 
 interface LoginProps {
   Titulo: string;
@@ -9,7 +8,7 @@ interface LoginProps {
 export default function LoginPadrao({ Titulo, Subtitulo }: LoginProps) {
   return (
     <div className="align-middle flex flex-col justify-center items-center">
-        <Image src={Logo} alt="Logo SocialElo" className="ImagemLogo" width={300} height={50}/>
+        <LogoSocialElo size={64} withWordmark className="mb-4 text-[var(--text)]" />
         <h1 className="Titulo">{Titulo}</h1>
         <p className="SubTitulo">{Subtitulo}</p>
     </div>
