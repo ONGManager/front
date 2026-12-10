@@ -1,23 +1,105 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getOngApi, getDashboardStatsApi, DashboardStats } from "@/src/services/ongService";
+import Highcharts from "highcharts";
+import HighchartsReact from "highcharts-react-official";
 import { toast } from "sonner";
-import Grafico1 from "@/src/components/Grafico1";
+import { getOngApi, getDashboardStatsApi, DashboardStats } from "@/src/services/ongService";
+import { getMeApi } from "@/src/services/authService";
+import { financialService, type Financial } from "@/src/services/financialService";
+import { getKanbanTasksApi, type KanbanTask } from "@/src/services/kanbanService";
+import { getEventsApi, type EventItem } from "@/src/services/eventService";
+import PageHeader from "@/src/components/PageHeader";
+import { IconClock, IconPlus } from "@/src/components/icons";
+import { useTheme } from "@/src/hooks/useTheme";
 
 interface OngInfo {
   id: string;
   name: string;
-  description?: string;
   userRole: string;
+}
+
+const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const MESES_LONGOS = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+];
+
+const brl = (v: number, compact = false) =>
+  new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: compact ? 0 : 2,
+    minimumFractionDigits: compact ? 0 : 2,
+  }).format(v);
+
+// Cores dos gráficos nos dois temas (protótipo: petróleo/turquesa + coral)
+const palette = {
+  light: { primary: "#0f766e", coral: "#f2734f", mint: "#99f6e4", neutral: "#c9d3d1", grid: "#e4e9e7", label: "#5b6b67" },
+  dark: { primary: "#2dd4bf", coral: "#f2734f", mint: "#115e59", neutral: "#3a4142", grid: "#2b2f30", label: "#a3a8a8" },
+};
+
+/** Últimos 6 meses (inclui o atual), do mais antigo para o mais recente. */
+function lastSixMonths() {
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
+}
+
+function Sparkline({ values, color }: { values: number[]; color: string }) {
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const points = values
+    .map((v, i) => `${(i / (values.length - 1)) * 84},${26 - ((v - min) / range) * 22}`)
+    .join(" ");
+  return (
+    <svg viewBox="0 0 84 28" className="w-[84px] h-7 shrink-0" aria-hidden="true">
+      <polyline points={points} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Kpi({ label, value, hint, extra }: { label: string; value: React.ReactNode; hint: React.ReactNode; extra?: React.ReactNode }) {
+  return (
+    <article className="card px-5 py-[18px] flex flex-col gap-2 min-w-0">
+      <span className="text-sm font-semibold text-[var(--muted)]">{label}</span>
+      <span className="flex items-center justify-between gap-3">
+        <span className="text-[28px] leading-none font-extrabold tracking-tight text-[var(--text)] truncate">{value}</span>
+        {extra}
+      </span>
+      <span className="text-[13px] text-[var(--muted)]">{hint}</span>
+    </article>
+  );
+}
+
+function prazoLabel(deadline: string) {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const d = new Date(deadline);
+  d.setHours(0, 0, 0, 0);
+  const dias = Math.round((d.getTime() - hoje.getTime()) / 86_400_000);
+  if (dias < 0) return { text: dias === -1 ? "venceu ontem" : `atrasada há ${-dias} dias`, late: true };
+  if (dias === 0) return { text: "vence hoje", late: true };
+  if (dias === 1) return { text: "amanhã", late: true };
+  return { text: `em ${dias} dias`, late: false };
 }
 
 export default function Dashboard() {
   const router = useRouter();
+  const { theme } = useTheme();
+  const c = palette[theme];
   const [ong, setOng] = useState<OngInfo | null>(null);
+  const [firstName, setFirstName] = useState("");
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [financials, setFinancials] = useState<Financial[]>([]);
+  const [tasks, setTasks] = useState<KanbanTask[]>([]);
+  const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,13 +111,21 @@ export default function Dashboard() {
 
     async function loadData() {
       try {
-        const [ongData, statsData] = await Promise.all([
+        const [ongData, statsData, me, fin, taskList, eventList] = await Promise.all([
           getOngApi(ongId!),
           getDashboardStatsApi(ongId!).catch(() => null),
+          getMeApi().catch(() => null),
+          financialService.list(ongId!, 0, 100, { orderBy: "date", orderDir: "asc" }).catch(() => null),
+          getKanbanTasksApi(ongId!).catch(() => []),
+          getEventsApi(ongId!).catch(() => []),
         ]);
         setOng(ongData);
         setStats(statsData);
-      } catch (err) {
+        setFirstName((me?.name ?? "").split(" ")[0]);
+        setFinancials(fin?.data ?? []);
+        setTasks(taskList);
+        setEvents(eventList);
+      } catch {
         toast.error("Erro ao carregar dados do dashboard");
         router.push("/OngSelector");
       } finally {
@@ -45,12 +135,62 @@ export default function Dashboard() {
     loadData();
   }, [router]);
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(value);
-  };
+  const months = useMemo(lastSixMonths, []);
+
+  // Receitas e despesas confirmadas por mês, saldo acumulado e despesas por categoria
+  const finance = useMemo(() => {
+    const receitas = months.map(() => 0);
+    const despesas = months.map(() => 0);
+    const categorias = new Map<string, number>();
+    for (const f of financials) {
+      if (f.status !== "confirmado") continue;
+      const amount = Number(f.amount);
+      if (Number.isNaN(amount)) continue;
+      const d = new Date(f.date);
+      const idx = months.findIndex((m) => m.year === d.getFullYear() && m.month === d.getMonth());
+      if (idx >= 0) (f.type === "receita" ? receitas : despesas)[idx] += amount;
+      if (f.type === "despesa") categorias.set(f.category, (categorias.get(f.category) ?? 0) + amount);
+    }
+    let acc = 0;
+    const saldoAcumulado = receitas.map((r, i) => (acc += r - despesas[i]));
+    const totalDespesas = [...categorias.values()].reduce((a, b) => a + b, 0);
+    const ordenadas = [...categorias.entries()].sort((a, b) => b[1] - a[1]);
+    const top = ordenadas.slice(0, 3);
+    const outros = ordenadas.slice(3).reduce((a, [, v]) => a + v, 0);
+    const fatias = [...top, ...(outros > 0 ? [["outros", outros] as [string, number]] : [])].map(([nome, v]) => ({
+      nome: nome.charAt(0).toUpperCase() + nome.slice(1),
+      valor: v,
+      pct: totalDespesas ? Math.round((v / totalDespesas) * 100) : 0,
+    }));
+    return { receitas, despesas, saldoAcumulado, fatias, temDados: receitas.some(Boolean) || despesas.some(Boolean) };
+  }, [financials, months]);
+
+  const taskStats = useMemo(() => {
+    const count = (s: KanbanTask["status"]) => tasks.filter((t) => t.status === s).length;
+    const proxima = tasks
+      .filter((t) => t.status !== "concluido" && t.deadline)
+      .sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime())[0];
+    return {
+      aFazer: count("a_fazer"),
+      andamento: count("em_andamento"),
+      aprovacao: count("aguardando_aprovacao"),
+      concluidas: count("concluido"),
+      proxima,
+    };
+  }, [tasks]);
+
+  // Próximos eventos ativos; se não houver nenhum futuro, mostra os ativos mais recentes
+  const eventosCard = useMemo(() => {
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const ativos = events
+      .filter((e) => e.status === "ativo")
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const futuros = ativos.filter((e) => new Date(e.date) >= hoje);
+    return futuros.length
+      ? { titulo: "Próximos eventos", lista: futuros.slice(0, 3) }
+      : { titulo: "Eventos ativos", lista: ativos.slice(-3).reverse() };
+  }, [events]);
 
   if (loading) {
     return (
@@ -61,215 +201,191 @@ export default function Dashboard() {
     );
   }
 
-  const isAdmin = ong?.userRole === "admin";
-  const isFinanceManager = ong?.userRole === "finance_manager";
+  const hoje = new Date();
+  const abertas = (stats?.totalTasks ?? 0) - (stats?.completedTasks ?? 0);
+  const totalInscritos = events.filter((e) => e.status === "ativo").reduce((a, e) => a + e.totalGuests, 0);
+  const totalStatus = taskStats.aFazer + taskStats.andamento + taskStats.aprovacao + taskStats.concluidas;
+  const statusRows = [
+    { label: "A fazer", value: taskStats.aFazer, color: c.neutral },
+    { label: "Em andamento", value: taskStats.andamento, color: c.coral },
+    { label: "Aguardando aprovação", value: taskStats.aprovacao, color: c.mint },
+    { label: "Concluídas", value: taskStats.concluidas, color: c.primary },
+  ];
+
+  const axisLabel = { style: { color: c.label, fontSize: "13px", fontFamily: "inherit" } };
+  const barras: Highcharts.Options = {
+    chart: { type: "column", backgroundColor: "transparent", height: 250, style: { fontFamily: "inherit" } },
+    title: { text: undefined },
+    credits: { enabled: false },
+    legend: { enabled: false },
+    xAxis: { categories: months.map((m) => MESES[m.month]), lineColor: c.grid, tickLength: 0, labels: axisLabel },
+    yAxis: { title: { text: undefined }, gridLineColor: c.grid, labels: { ...axisLabel, formatter() { return `R$ ${Highcharts.numberFormat(Number(this.value), 0, ",", ".")}`; } } },
+    tooltip: { shared: true, valueDecimals: 2, valuePrefix: "R$ " },
+    plotOptions: { column: { borderRadius: 4, borderWidth: 0, pointPadding: 0.08, groupPadding: 0.22 } },
+    series: [
+      { type: "column", name: "Receitas", color: c.primary, data: finance.receitas },
+      { type: "column", name: "Despesas", color: c.coral, data: finance.despesas },
+    ],
+  };
+  const fatiaCores = [c.primary, c.coral, c.mint, c.neutral];
+  const rosca: Highcharts.Options = {
+    chart: { type: "pie", backgroundColor: "transparent", height: 140, width: 140, margin: 0, style: { fontFamily: "inherit" } },
+    title: { text: undefined },
+    credits: { enabled: false },
+    tooltip: { pointFormat: "<b>R$ {point.y:,.2f}</b> ({point.percentage:.0f}%)" },
+    plotOptions: { pie: { innerSize: "68%", borderWidth: 0, dataLabels: { enabled: false } } },
+    series: [{ type: "pie", name: "Despesas", data: finance.fatias.map((f, i) => ({ name: f.nome, y: f.valor, color: fatiaCores[i] })) }],
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">Dashboard</h1>
-          <p className="text-sm text-[var(--muted)] mt-1">
-            Visão geral e indicadores de <strong className="text-[var(--text)]">{ong?.name}</strong>
-          </p>
-        </div>
-      </div>
-
-      {/* Cards de Métricas em Destaque (KPIs) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Membros */}
-        <div className="bg-[var(--surface)] border border-[var(--card-border)] rounded-xl p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-semibold">
-              Membros Ativos
-            </span>
-            <p className="text-2xl font-bold text-[var(--text)] mt-1">
-              {stats?.totalMembers ?? 0}
-            </p>
-            <span className="text-[11px] text-[var(--muted)] mt-0.5 block">
-              Voluntários e admins
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-brand-100 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Tarefas Concluídas */}
-        <div className="bg-[var(--surface)] border border-[var(--card-border)] rounded-xl p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-semibold">
-              Tarefas Concluídas
-            </span>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">
-              {stats?.completedTasks ?? 0}
-            </p>
-            <span className="text-[11px] text-[var(--muted)] mt-0.5 block">
-              de {stats?.totalTasks ?? 0} atividades totais
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Saldo Financeiro */}
-        <div className="bg-[var(--surface)] border border-[var(--card-border)] rounded-xl p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-semibold">
-              Saldo em Caixa
-            </span>
-            <p className={`text-2xl font-bold mt-1 ${
-              (stats?.financial.balance ?? 0) < 0 ? "text-red-600" : "text-emerald-600"
-            }`}>
-              {stats ? formatCurrency(stats.financial.balance) : "R$ 0,00"}
-            </p>
-            <span className="text-[11px] text-[var(--muted)] mt-0.5 block">
-              {stats?.financial.totalTransactions ?? 0} lançamentos
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Eventos Ativos */}
-        <div className="bg-[var(--surface)] border border-[var(--card-border)] rounded-xl p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs uppercase tracking-wider text-[var(--muted)] font-semibold">
-              Eventos Ativos
-            </span>
-            <p className="text-2xl font-bold text-[var(--text)] mt-1">
-              {stats?.activeEvents ?? 0}
-            </p>
-            <span className="text-[11px] text-[var(--muted)] mt-0.5 block">
-              Com inscrições abertas
-            </span>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      {/* Acessos Rápidos aos Módulos */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Card Kanban */}
-        <Link href="/kanban" className="block group">
-          <div className="bg-[var(--surface)] rounded-xl shadow-xs border border-[var(--card-border)] p-6 hover:border-brand-500 transition-all cursor-pointer h-full flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-brand-100 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                  </svg>
-                </div>
-                <h2 className="text-lg font-bold text-[var(--text)] group-hover:text-brand-600 transition-colors">
-                  Quadro de Tarefas
-                </h2>
-              </div>
-              <p className="text-xs text-[var(--muted)] leading-relaxed">
-                Acompanhe o fluxo de trabalho da organização em colunas Kanban, atribua prazos e voluntários responsáveis.
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-brand-600 font-semibold">
-              <span>Acessar Kanban</span>
-              <span>→</span>
-            </div>
-          </div>
-        </Link>
-
-        {/* Card Financeiro */}
-        <Link href="/bill" className="block group">
-          <div className="bg-[var(--surface)] rounded-xl shadow-xs border border-[var(--card-border)] p-6 hover:border-emerald-500 transition-all cursor-pointer h-full flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <h2 className="text-lg font-bold text-[var(--text)] group-hover:text-emerald-600 transition-colors">
-                  Gestão Financeira
-                </h2>
-              </div>
-              <p className="text-xs text-[var(--muted)] leading-relaxed">
-                Controle receitas, despesas, saldos e exporte relatórios consolidados em planilhas CSV e documentos PDF.
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-emerald-600 font-semibold">
-              <span>Acessar Financeiro</span>
-              <span>→</span>
-            </div>
-          </div>
-        </Link>
-
-        {/* Card Membros (Admin) ou Eventos */}
-        {isAdmin ? (
-          <Link href="/members" className="block group">
-            <div className="bg-[var(--surface)] rounded-xl shadow-xs border border-[var(--card-border)] p-6 hover:border-blue-500 transition-all cursor-pointer h-full flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                  </div>
-                  <h2 className="text-lg font-bold text-[var(--text)] group-hover:text-blue-600 transition-colors">
-                    Gestão de Membros
-                  </h2>
-                </div>
-                <p className="text-xs text-[var(--muted)] leading-relaxed">
-                  Gere links de convite públicos, altere cargos (gestor financeiro, voluntário) e gerencie permissões da equipe.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-blue-600 font-semibold">
-                <span>Gerenciar Equipe</span>
-                <span>→</span>
-              </div>
-            </div>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title={firstName ? `Olá, ${firstName}` : "Dashboard"}
+        subtitle={`Resumo de ${ong?.name ?? "sua organização"} em ${MESES_LONGOS[hoje.getMonth()]} de ${hoje.getFullYear()}.`}
+        actions={
+          <Link href="/kanban" className="btn-primary">
+            <IconPlus className="w-[18px] h-[18px]" />
+            Nova tarefa
           </Link>
-        ) : (
-          <Link href="/events" className="block group">
-            <div className="bg-[var(--surface)] rounded-xl shadow-xs border border-[var(--card-border)] p-6 hover:border-amber-500 transition-all cursor-pointer h-full flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <h2 className="text-lg font-bold text-[var(--text)] group-hover:text-amber-600 transition-colors">
-                    Eventos da Organização
-                  </h2>
-                </div>
-                <p className="text-xs text-[var(--muted)] leading-relaxed">
-                  Consulte os eventos em andamento, inscrições de convidados e ingressos emitidos.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-amber-600 font-semibold">
-                <span>Ver Eventos</span>
-                <span>→</span>
-              </div>
-            </div>
-          </Link>
-        )}
-      </div>
+        }
+      />
 
-      {/* Gráfico Financeiro */}
-      <div className="bg-[var(--surface)] rounded-xl border border-[var(--card-border)] p-6 shadow-xs overflow-x-auto">
-        <div className="min-w-[500px] md:min-w-0">
-          <Grafico1 ongId={ong?.id ?? ""} />
-        </div>
-      </div>
+      {/* Indicadores */}
+      <section aria-label="Indicadores" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <Kpi
+          label="Saldo em caixa"
+          value={
+            <span className={(stats?.financial.balance ?? 0) < 0 ? "text-coral-700 dark:text-coral-400" : ""}>
+              {brl(stats?.financial.balance ?? 0, true)}
+            </span>
+          }
+          hint={`${stats?.financial.totalTransactions ?? 0} lançamentos`}
+          extra={<Sparkline values={finance.saldoAcumulado} color={c.primary} />}
+        />
+        <Kpi label="Membros ativos" value={stats?.totalMembers ?? 0} hint="Voluntários e administradores" />
+        <Kpi
+          label="Tarefas abertas"
+          value={abertas}
+          hint={`${stats?.completedTasks ?? 0} concluídas de ${stats?.totalTasks ?? 0}`}
+          extra={
+            taskStats.proxima && prazoLabel(taskStats.proxima.deadline!).late ? (
+              <span className="text-[13px] font-bold px-2.5 py-1 rounded-full bg-coral-50 text-coral-700 dark:bg-coral-950 dark:text-coral-300 whitespace-nowrap">
+                prazo próximo
+              </span>
+            ) : undefined
+          }
+        />
+        <Kpi label="Eventos ativos" value={stats?.activeEvents ?? 0} hint={`${totalInscritos} inscritos`} />
+      </section>
+
+      {/* Gráficos financeiros */}
+      <section className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4">
+        <article className="card p-6 min-w-0">
+          <div className="flex items-center justify-between gap-4 mb-2">
+            <h2 className="text-[17px] font-bold text-[var(--text)]">Receitas x despesas</h2>
+            <span className="flex items-center gap-4 text-[13px] text-[var(--muted)]">
+              <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm" style={{ background: c.primary }} />Receitas</span>
+              <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm" style={{ background: c.coral }} />Despesas</span>
+            </span>
+          </div>
+          {finance.temDados ? (
+            <HighchartsReact highcharts={Highcharts} options={barras} />
+          ) : (
+            <p className="h-[250px] flex items-center justify-center text-sm text-[var(--muted)]">
+              Sem lançamentos confirmados nos últimos 6 meses.
+            </p>
+          )}
+        </article>
+
+        <article className="card p-6 min-w-0">
+          <h2 className="text-[17px] font-bold text-[var(--text)] mb-4">Despesas por categoria</h2>
+          {finance.fatias.length ? (
+            <div className="flex items-center gap-5 flex-wrap">
+              <div className="w-[140px] h-[140px] shrink-0">
+                <HighchartsReact highcharts={Highcharts} options={rosca} />
+              </div>
+              <ul className="flex-1 min-w-[120px] flex flex-col gap-2.5">
+                {finance.fatias.map((f, i) => (
+                  <li key={f.nome} className="flex items-center gap-2 text-sm text-[var(--text)]">
+                    <i className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: fatiaCores[i] }} />
+                    <span className="flex-1 truncate">{f.nome}</span>
+                    <b className="tabular-nums">{f.pct}%</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="text-sm text-[var(--muted)]">Nenhuma despesa confirmada.</p>
+          )}
+        </article>
+      </section>
+
+      {/* Tarefas e eventos */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <article className="card p-6 min-w-0 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[17px] font-bold text-[var(--text)]">Tarefas por status</h2>
+            <Link href="/kanban" className="text-sm font-semibold text-[var(--accent)] hover:opacity-80">Ver quadro</Link>
+          </div>
+          <div className="flex h-3 rounded-full overflow-hidden gap-0.5 mb-4 bg-[var(--surface-hover)]">
+            {totalStatus > 0 &&
+              statusRows.map((s) => s.value > 0 && <span key={s.label} style={{ flex: s.value, background: s.color }} />)}
+          </div>
+          <ul className="flex flex-col gap-2">
+            {statusRows.map((s) => (
+              <li key={s.label} className="flex items-center gap-2 text-sm text-[var(--text)]">
+                <i className="w-2.5 h-2.5 rounded-sm" style={{ background: s.color }} />
+                <span className="flex-1">{s.label}</span>
+                <b className="tabular-nums">{s.value}</b>
+              </li>
+            ))}
+          </ul>
+          {taskStats.proxima && (() => {
+            const p = prazoLabel(taskStats.proxima.deadline!);
+            return (
+              <div className="mt-auto pt-4 border-t border-[var(--card-border)] flex items-start gap-2 text-sm text-[var(--text)]">
+                <IconClock className={`w-4 h-4 mt-0.5 shrink-0 ${p.late ? "text-coral-600" : "text-[var(--muted)]"}`} />
+                <span>
+                  {taskStats.proxima.title} ·{" "}
+                  <b className={p.late ? "text-coral-700 dark:text-coral-400" : "text-[var(--muted)]"}>{p.text}</b>
+                </span>
+              </div>
+            );
+          })()}
+        </article>
+
+        <article className="card p-6 min-w-0">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[17px] font-bold text-[var(--text)]">{eventosCard.titulo}</h2>
+            <Link href="/events" className="text-sm font-semibold text-[var(--accent)] hover:opacity-80">Ver todos</Link>
+          </div>
+          {eventosCard.lista.length ? (
+            <ul className="flex flex-col gap-4">
+              {eventosCard.lista.map((e, i) => {
+                const d = new Date(e.date);
+                const coral = i % 2 === 1;
+                return (
+                  <li key={e.id} className="flex items-center gap-3.5">
+                    <span
+                      className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 leading-none
+                        ${coral ? "bg-coral-50 text-coral-700 dark:bg-coral-950 dark:text-coral-300" : "bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-300"}`}
+                    >
+                      <b className="text-lg">{String(d.getDate()).padStart(2, "0")}</b>
+                      <span className="text-[11px] font-bold uppercase">{MESES[d.getMonth()]}</span>
+                    </span>
+                    <span className="min-w-0 flex flex-col">
+                      <span className="text-[15px] font-semibold text-[var(--text)] truncate">{e.title}</span>
+                      <span className="text-[13px] text-[var(--muted)]">{e.totalGuests} inscritos</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-[var(--muted)]">Nenhum evento ativo no momento.</p>
+          )}
+        </article>
+      </section>
     </div>
   );
 }
