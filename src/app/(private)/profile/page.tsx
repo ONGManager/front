@@ -143,7 +143,7 @@ export default function Profile() {
         name: updatedUser.name,
         email: updatedUser.email,
         phone: updatedUser.phone || "",
-        // Mantém o cargo na ONG; updatedUser.role é o papel global ("user")
+        // Mantém o cargo na organização; updatedUser.role é o papel global ("user")
         oldPassword: "",
         newPassword: "",
       }));
@@ -262,7 +262,7 @@ export default function Profile() {
                   />
                 </div>
                 <div>
-                  <span className="text-sm font-medium text-[var(--text)] block mb-1">Cargo na ONG</span>
+                  <span className="text-sm font-medium text-[var(--text)] block mb-1">Cargo na organização</span>
                   <input
                     type="text"
                     value={getRoleLabel(formData.role)}
@@ -307,7 +307,7 @@ export default function Profile() {
           </div>
           <div className="flex flex-col gap-4">
             <div>
-              <span className="text-sm font-medium text-[var(--text)] block mb-1">Nome da ONG</span>
+              <span className="text-sm font-medium text-[var(--text)] block mb-1">Nome da organização</span>
               <input
                 type="text"
                 value={formData.ongName}
@@ -317,7 +317,7 @@ export default function Profile() {
               />
             </div>
             <div>
-              <span className="text-sm font-medium text-[var(--text)] block mb-1">CNPJ da ONG</span>
+              <span className="text-sm font-medium text-[var(--text)] block mb-1">CNPJ da organização</span>
               <input
                 type="text"
                 value={formData.cnpj || "Não cadastrado"}

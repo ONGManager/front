@@ -91,7 +91,7 @@ export default function MembersPage() {
 
       // Se não for admin, redireciona
       if (ongData.userRole !== "admin") {
-        toast.error("Acesso restrito a administradores da ONG");
+        toast.error("Acesso restrito a administradores da organização");
         router.push("/dashboard");
       }
     } catch (err) {
@@ -248,7 +248,7 @@ export default function MembersPage() {
     return (
       <div className="flex flex-col items-center justify-center h-80 space-y-3">
         <CircularProgress size={36} sx={{ color: "var(--accent)" }} />
-        <p className="text-sm text-[var(--muted)]">Carregando membros da ONG...</p>
+        <p className="text-sm text-[var(--muted)]">Carregando membros da organização...</p>
       </div>
     );
   }
@@ -262,7 +262,7 @@ export default function MembersPage() {
             Gestão de Membros
           </h1>
           <p className="text-sm text-[var(--muted)] mt-1">
-            Gerencie permissões, altere cargos e convide voluntários para sua ONG.
+            Gerencie permissões, altere cargos e convide voluntários para sua organização.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -559,7 +559,7 @@ export default function MembersPage() {
         }
         warningNote={
           <span>
-            <strong>Importante:</strong> O membro não será excluído do banco de dados, mas perderá o acesso imediato à ONG. O histórico de tarefas e registros permanecerá intacto.
+            <strong>Importante:</strong> O membro não será excluído do banco de dados, mas perderá o acesso imediato à organização. O histórico de tarefas e registros permanecerá intacto.
           </span>
         }
         confirmText="Sim, Inativar"
@@ -584,7 +584,7 @@ export default function MembersPage() {
         >
           <ModalHeader
             title="Cadastrar Novo Voluntário"
-            subtitle="Crie um login direto para o voluntário acessar a ONG com a senha temporária definida abaixo."
+            subtitle="Crie um login direto para o voluntário acessar a organização com a senha temporária definida abaixo."
             iconVariant="purple"
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

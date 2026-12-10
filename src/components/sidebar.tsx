@@ -69,14 +69,14 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
               <div className="w-[30px] h-[30px] overflow-hidden">
                 <Image
                   src={Logo}
-                  alt="Logo ONG Manager"
+                  alt="Logo SocialElo"
                   priority
                   className="h-[30px] w-auto max-w-none"
                 />
               </div>
             </div>
             <span className="text-[18px] font-semibold text-[var(--accent)] tracking-tight">
-              ONG Manager
+              SocialElo
             </span>
           </div>
 
@@ -145,7 +145,7 @@ export default function Sidebar({ userRole = "colaborador", isOpen = false, onCl
             onClick={onClose}
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] transition-colors"
           >
-            Trocar ONG
+            Trocar Organização
           </Link>
 
           <button

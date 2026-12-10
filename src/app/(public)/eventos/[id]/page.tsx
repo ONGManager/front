@@ -128,7 +128,7 @@ export default function PublicEventLandingPage() {
               onClick={() => router.push("/")}
               className="w-full py-3 px-6 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm transition-colors shadow-lg"
             >
-              Ir para ONGManager
+              Ir para o SocialElo
             </button>
           </div>
         </div>

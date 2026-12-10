@@ -61,7 +61,7 @@ function HomeContent() {
       <div className="flex flex-col items-center justify-center w-full max-w-[400px]">
         <LoginPadrao
           Titulo="Bem-vindo de volta!"
-          Subtitulo="Entre na sua conta para gerenciar sua ONG"
+          Subtitulo="Entre na sua conta para gerenciar sua organização"
         />
         <form
           className="flex flex-col items-center justify-center mt-4 mb-4 mx-auto w-full h-auto bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl p-6 md:p-8"
@@ -151,7 +151,7 @@ function HomeContent() {
             href={redirectUrl ? `/register?redirect=${encodeURIComponent(redirectUrl)}` : "/register"}
             className="text-base md:text-xl text-[var(--accent)] font-bold hover:opacity-80"
           >
-            Criar minha ONG
+            Criar minha organização
           </a>
         </div>
       </div>

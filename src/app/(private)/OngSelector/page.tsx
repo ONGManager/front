@@ -28,7 +28,7 @@ export default function OngSelector() {
   const [selectedOng, setSelectedOng] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Modal de Criação de ONG
+  // Modal de Criação de organização
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
   const [nomeOng, setNomeOng] = useState("");
@@ -44,7 +44,7 @@ export default function OngSelector() {
         setSelectedOng(data[0].id);
       }
     } catch {
-      toast.error("Erro ao carregar ONGs");
+      toast.error("Erro ao carregar organizações");
     } finally {
       setLoading(false);
     }
@@ -56,7 +56,7 @@ export default function OngSelector() {
 
   const handleEnter = () => {
     if (!selectedOng) {
-      toast.error("Selecione uma ONG");
+      toast.error("Selecione uma organização");
       return;
     }
     localStorage.setItem("selectedOngId", selectedOng);
@@ -74,7 +74,7 @@ export default function OngSelector() {
     e.preventDefault();
 
     if (!nomeOng.trim()) {
-      toast.error("O nome da ONG é obrigatório");
+      toast.error("O nome da organização é obrigatório");
       return;
     }
 
@@ -87,12 +87,12 @@ export default function OngSelector() {
         cleanCnpj || undefined
       );
 
-      toast.success(`ONG "${newOng.name}" criada com sucesso!`);
+      toast.success(`Organização "${newOng.name}" criada com sucesso!`);
       localStorage.setItem("selectedOngId", newOng.id);
       setIsModalOpen(false);
       router.push("/dashboard");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Erro ao criar ONG");
+      toast.error(err instanceof Error ? err.message : "Erro ao criar organização");
     } finally {
       setCreateLoading(false);
     }
@@ -110,7 +110,7 @@ export default function OngSelector() {
     <div className="min-h-screen align-middle flex flex-col justify-center items-center px-4 py-8 relative">
       <div className="w-full max-w-[420px]">
         <LoginPadrao
-          Titulo="Escolha a sua ONG"
+          Titulo="Escolha a sua organização"
           Subtitulo="Selecione qual você quer gerenciar ou crie uma nova!"
         />
 
@@ -122,16 +122,16 @@ export default function OngSelector() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
               </div>
-              <p className="text-[var(--text)] font-semibold mb-1">Nenhuma ONG vinculada</p>
+              <p className="text-[var(--text)] font-semibold mb-1">Nenhuma organização vinculada</p>
               <p className="text-[var(--muted)] mb-5 text-sm">
-                Você ainda não faz parte de nenhuma ONG. Crie sua primeira organização agora mesmo!
+                Você ainda não faz parte de nenhuma organização. Crie sua primeira organização agora mesmo!
               </p>
               <Button
                 variant="contained"
                 onClick={() => setIsModalOpen(true)}
                 className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold cursor-pointer shadow-lg shadow-purple-600/30"
               >
-                + Criar minha ONG
+                + Criar minha organização
               </Button>
             </div>
           ) : (
@@ -139,7 +139,7 @@ export default function OngSelector() {
               <div className="w-full">
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-[var(--text)] text-sm font-medium">
-                    Selecione a ONG
+                    Selecione a organização
                   </span>
                   <span className="text-xs text-[var(--muted)]">
                     {ongs.length} {ongs.length === 1 ? "disponível" : "disponíveis"}
@@ -174,7 +174,7 @@ export default function OngSelector() {
                   onClick={() => setIsModalOpen(true)}
                   className="w-full h-10 border-dashed border-2 border-purple-400! text-purple-700! hover:bg-purple-50! dark:hover:bg-purple-950/30 font-semibold cursor-pointer text-sm transition"
                 >
-                  + Cadastrar Nova ONG
+                  + Cadastrar Nova Organização
                 </Button>
               </div>
             </>
@@ -182,7 +182,7 @@ export default function OngSelector() {
         </div>
       </div>
 
-      {/* Modal de Criação de ONG Padronizado */}
+      {/* Modal de Criação de organização Padronizado */}
       <Modal
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -191,7 +191,7 @@ export default function OngSelector() {
       >
         <form onSubmit={handleCreateOng} className="flex flex-col">
           <ModalHeader
-            title="Criar Nova ONG"
+            title="Criar Nova Organização"
             subtitle="Cadastre uma nova organização sob sua administração."
             iconVariant="purple"
             icon={
@@ -211,7 +211,7 @@ export default function OngSelector() {
           <ModalBody className="flex flex-col gap-5 *:shrink-0">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Nome da ONG <span className="text-red-500">*</span>
+                Nome da organização <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -268,7 +268,7 @@ export default function OngSelector() {
               disabled={!nomeOng.trim()}
               className="w-full sm:w-auto"
             >
-              Criar ONG
+              Criar Organização
             </ModalButton>
           </ModalFooter>
         </form>

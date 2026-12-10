@@ -408,7 +408,7 @@ export default function PublicEventInvitePage() {
 
         {/* Rodapé institucional */}
         <div className="mt-8 text-center text-xs text-[var(--muted)]">
-          <p>© {new Date().getFullYear()} ONGManager. Plataforma para gestão de impacto social.</p>
+          <p>© {new Date().getFullYear()} SocialElo. Gestão que fortalece quem transforma.</p>
         </div>
       </div>
     </div>

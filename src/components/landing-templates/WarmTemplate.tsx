@@ -47,7 +47,7 @@ export default function WarmTemplate({
         className="w-full py-2.5 px-4 text-center text-xs font-semibold text-white tracking-wide"
         style={{ backgroundColor: primaryColor }}
       >
-        ❤️ Iniciativa comunitária promovida por {event.ong?.name || "Nossa ONG"}
+        ❤️ Iniciativa comunitária promovida por {event.ong?.name || "Nossa organização"}
       </div>
 
       {/* Header */}
@@ -61,7 +61,7 @@ export default function WarmTemplate({
           </div>
           <div className="min-w-0">
             <span className="block font-extrabold text-xs sm:text-sm text-stone-900 leading-tight truncate">
-              {event.ong?.name || "ONG Beneficente"}
+              {event.ong?.name || "Organização beneficente"}
             </span>
             <span className="text-[10px] sm:text-[11px] text-stone-500 truncate block">Unindo pessoas por um propósito</span>
           </div>
@@ -260,7 +260,7 @@ export default function WarmTemplate({
 
       {/* Rodapé Acolhedor */}
       <footer className="border-t border-stone-200 py-8 text-center text-xs text-stone-500">
-        <p>Desenvolvido com carinho por {event.ong?.name || "ONG"} • Plataforma ONGManager</p>
+        <p>Desenvolvido com carinho por {event.ong?.name || "Organização"} • Plataforma SocialElo</p>
       </footer>
     </div>
   );

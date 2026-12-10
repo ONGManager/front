@@ -139,7 +139,7 @@ function JoinContent() {
           </p>
         </div>
 
-        {/* Detalhes da ONG e Ações */}
+        {/* Detalhes da organização e Ações */}
         <div className="p-8 space-y-6">
           <div className="bg-[var(--surface-hover)] border border-[var(--surface-border)] rounded-xl p-5 text-center">
             <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-lg mx-auto mb-3 flex items-center justify-center border border-purple-200 dark:border-purple-800">
@@ -186,7 +186,7 @@ function JoinContent() {
                     <span>Aceitando convite...</span>
                   </div>
                 ) : (
-                  "Aceitar Convite e Entrar na ONG"
+                  "Aceitar Convite e Entrar na Organização"
                 )}
               </Button>
             </div>

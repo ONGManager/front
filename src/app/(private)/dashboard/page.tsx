@@ -56,7 +56,7 @@ export default function Dashboard() {
     return (
       <div className="flex flex-col items-center justify-center h-80 space-y-3">
         <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-sm text-[var(--muted)]">Carregando métricas da ONG...</p>
+        <p className="text-sm text-[var(--muted)]">Carregando métricas da organização...</p>
       </div>
     );
   }
@@ -177,7 +177,7 @@ export default function Dashboard() {
                 </h2>
               </div>
               <p className="text-xs text-[var(--muted)] leading-relaxed">
-                Acompanhe o fluxo de trabalho da ONG em colunas Kanban, atribua prazos e voluntários responsáveis.
+                Acompanhe o fluxo de trabalho da organização em colunas Kanban, atribua prazos e voluntários responsáveis.
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-[var(--surface-border)] flex items-center justify-between text-xs text-purple-600 font-semibold">
@@ -248,7 +248,7 @@ export default function Dashboard() {
                     </svg>
                   </div>
                   <h2 className="text-lg font-bold text-[var(--text)] group-hover:text-amber-600 transition-colors">
-                    Eventos da ONG
+                    Eventos da Organização
                   </h2>
                 </div>
                 <p className="text-xs text-[var(--muted)] leading-relaxed">

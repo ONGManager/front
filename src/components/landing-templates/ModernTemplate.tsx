@@ -63,7 +63,7 @@ export default function ModernTemplate({
             ★
           </div>
           <span className="font-bold text-xs sm:text-sm tracking-tight text-slate-200 truncate">
-            {event.ong?.name || "ONG Organizadora"}
+            {event.ong?.name || "Organização responsável"}
           </span>
         </div>
 
@@ -170,7 +170,7 @@ export default function ModernTemplate({
             </div>
             <h3 className="text-lg font-bold text-white mb-2">Apoio a Impacto Social</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Toda a organização deste evento é realizada pela ONG com objetivo de fortalecer a comunidade local.
+              Este evento é realizado pela organização com o objetivo de fortalecer a comunidade local.
             </p>
           </div>
 
@@ -278,7 +278,7 @@ export default function ModernTemplate({
 
       {/* Rodapé */}
       <footer className="border-t border-slate-900 py-8 text-center text-xs text-slate-500 relative z-10">
-        <p>© {new Date().getFullYear()} {event.ong?.name || "ONG"}. Divulgação criada via ONGManager.</p>
+        <p>© {new Date().getFullYear()} {event.ong?.name || "Organização"}. Divulgação criada via SocialElo.</p>
       </footer>
     </div>
   );

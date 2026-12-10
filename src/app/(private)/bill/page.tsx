@@ -78,7 +78,7 @@ export default function Bill() {
     notes: "",
   });
 
-  // Carrega a ONG do localStorage e monitora filtros para atualizar a lista
+  // Carrega a organização do localStorage e monitora filtros para atualizar a lista
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
@@ -89,7 +89,7 @@ export default function Bill() {
     loadData(storedOngId);
   }, [router, filterType, filterStatus]);
 
-  // Carrega o cargo do usuário na ONG selecionada
+  // Carrega o cargo do usuário na organização selecionada
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) return;

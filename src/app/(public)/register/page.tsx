@@ -208,7 +208,7 @@ export default function Register() {
     }
   };
 
-  // Submissão final: Valida código e efetiva cadastro da ONG e do usuário
+  // Submissão final: Valida código e efetiva cadastro da organização e do usuário
   const onSubmitFinal = async (e: React.FormEvent) => {
     e.preventDefault();
     const fullCode = verificationCode.join("");
@@ -236,7 +236,7 @@ export default function Register() {
         data.cnpj,
       );
 
-      toast.success("Conta e ONG cadastradas com sucesso! Faça login para começar.");
+      toast.success("Conta e organização cadastradas com sucesso! Faça login para começar.");
       window.location.href = "/";
     } catch (error) {
       toast.error(
@@ -254,7 +254,7 @@ export default function Register() {
       <div className="w-full max-w-[440px]">
         <LoginPadrao
           Titulo="Crie sua Conta!"
-          Subtitulo="Cadastre sua ONG e comece a gerenciar em minutos"
+          Subtitulo="Cadastre sua organização e comece a gerenciar em minutos"
         />
 
         <div className="flex flex-col items-center justify-center mt-4 mb-2 mx-auto w-full bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl p-6 md:p-8">
@@ -311,7 +311,7 @@ export default function Register() {
               </motion.div>
             </div>
             <div className="flex justify-between text-xs text-[var(--muted)] font-medium px-1">
-              <span>ONG</span>
+              <span>Organização</span>
               <span>Responsável</span>
               <span>Confirmação</span>
             </div>
@@ -320,7 +320,7 @@ export default function Register() {
           {/* Form / Conteúdo dos Passos */}
           <div className="w-full">
             <AnimatePresence mode="wait">
-              {/* PASSO 1: DADOS DA ONG */}
+              {/* PASSO 1: DADOS DA ORGANIZAÇÃO */}
               {step === 1 && (
                 <motion.div
                   key="step-1"
@@ -332,11 +332,11 @@ export default function Register() {
                 >
                   <div>
                     <label className="block mb-1.5 text-sm font-semibold text-[var(--text)]">
-                      Nome da ONG <span className="text-red-500">*</span>
+                      Nome da organização <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
-                      placeholder="Digite o nome da sua ONG"
+                      placeholder="Digite o nome da sua organização"
                       {...register("nomeOng")}
                       className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
                         errors.nomeOng
@@ -595,7 +595,7 @@ export default function Register() {
                       disabled={isLoading || verificationCode.join("").length !== 6 || timeLeft === 0}
                       className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md mb-3 transition"
                     >
-                      {isLoading ? "Validando e Cadastrando..." : "Confirmar e Criar ONG"}
+                      {isLoading ? "Validando e Cadastrando..." : "Confirmar e Criar Organização"}
                     </Button>
 
                     <div className="flex justify-between items-center text-xs">
@@ -628,7 +628,7 @@ export default function Register() {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-1 mt-4">
-          <p className="SubTitulo mb-0!">Já tem alguma ONG cadastrada?</p>
+          <p className="SubTitulo mb-0!">Já tem alguma organização cadastrada?</p>
           <Link
             href="/"
             className="text-[var(--accent)] font-bold hover:opacity-80 text-base md:text-xl"

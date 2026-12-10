@@ -92,7 +92,7 @@ export default function Grafico1({ ongId }: Grafico1Props) {
       backgroundColor: "transparent",
     },
     title: {
-      text: "Fluxo financeiro da ONG",
+      text: "Fluxo financeiro da organização",
       style: { color: "var(--text)" },
     },
     xAxis: {

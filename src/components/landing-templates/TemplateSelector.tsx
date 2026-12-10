@@ -23,7 +23,7 @@ const TEMPLATES: TemplateOption[] = [
   {
     id: "warm",
     name: "Warm Community",
-    tagline: "Orgânico, afável e humanizado, com foco na comunidade e missão da ONG.",
+    tagline: "Orgânico, afável e humanizado, com foco na comunidade e missão da organização.",
     badge: "Comunidade",
     badgeColor: "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300",
     previewClass: "bg-amber-50/50 border-amber-200",

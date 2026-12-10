@@ -316,7 +316,7 @@ export default function KanbanPage() {
         <div>
           <h1 className="text-2xl font-bold text-[var(--text)]">Tarefas</h1>
           <p className="text-[var(--muted)]">
-            Gerencie as tarefas da sua ONG
+            Gerencie as tarefas da sua organização
           </p>
         </div>
         {isAdmin && (

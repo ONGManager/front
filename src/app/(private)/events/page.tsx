@@ -391,7 +391,7 @@ export default function EventsPage() {
       title: title.trim() || "Título do Evento em Destaque",
       description:
         description.trim() ||
-        "Uma descrição envolvente do evento que engaja os participantes e apresenta a causa e o impacto transformador da ONG.",
+        "Uma descrição envolvente do evento que engaja os participantes e apresenta a causa e o impacto transformador da organização.",
       date: date ? new Date(date).toISOString() : new Date().toISOString(),
       location: location.trim() || "Local do Evento / Transmissão Online",
       maxTickets: Number(maxTickets) || 50,
@@ -407,7 +407,7 @@ export default function EventsPage() {
       ctaText: ctaText.trim() || "Garantir meu Ingresso",
       ong: {
         id: ongId,
-        name: "Sua ONG / Organização",
+        name: "Sua organização",
         description: "Transformando vidas e comunidades através da união e dedicação.",
       },
     };
@@ -565,7 +565,7 @@ export default function EventsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-[var(--text)] tracking-tight">
-            Eventos da ONG
+            Eventos da Organização
           </h1>
           <p className="text-sm text-[var(--muted)] mt-1">
             Cadastre eventos, acompanhe a cota de ingressos e compartilhe links de convite públicos.
@@ -706,7 +706,7 @@ export default function EventsPage() {
           <p className="text-sm text-[var(--muted)] mt-1 max-w-md mx-auto">
             {searchTerm || statusFilter !== "todos"
               ? "Tente ajustar os filtros ou termos da sua busca."
-              : "Comece cadastrando o primeiro evento da sua ONG para disponibilizar ingressos aos participantes."}
+              : "Comece cadastrando o primeiro evento da sua organização para disponibilizar ingressos aos participantes."}
           </p>
           {isAdmin && !searchTerm && statusFilter === "todos" && (
             <button

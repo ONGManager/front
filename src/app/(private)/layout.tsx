@@ -20,7 +20,7 @@ export default function PrivateLayout({
   const [hasOngSelected, setHasOngSelected] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // Páginas que não precisam de ONG selecionada
+  // Páginas que não precisam de organização selecionada
   const noOngRequiredPaths = ["/OngSelector"];
   const isOngSelectorPage = noOngRequiredPaths.includes(pathname);
 
@@ -31,7 +31,7 @@ export default function PrivateLayout({
       setHasOngSelected(false);
       setLoading(false);
 
-      // Se não está no OngSelector e não tem ONG, redireciona
+      // Se não está no OngSelector e não tem organização, redireciona
       if (!isOngSelectorPage) {
         router.push("/OngSelector");
       }
@@ -55,15 +55,15 @@ export default function PrivateLayout({
   }, [router, pathname, isOngSelectorPage]);
 
   if (loading) {
-    return <LoadingScreen text="Carregando informações da ONG..." />;
+    return <LoadingScreen text="Carregando informações da organização..." />;
   }
 
-  // Se está no OngSelector OU não tem ONG selecionada, mostra sem sidebar
+  // Se está no OngSelector OU não tem organização selecionada, mostra sem sidebar
   if (isOngSelectorPage || !hasOngSelected) {
     return <>{children}</>;
   }
 
-  // Com ONG selecionada, mostra com sidebar
+  // Com organização selecionada, mostra com sidebar
   return (
     <div className="min-h-screen flex bg-[var(--bg)] overflow-x-hidden">
       <Sidebar userRole={userRole} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />

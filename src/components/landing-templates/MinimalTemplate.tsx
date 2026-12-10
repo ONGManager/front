@@ -128,7 +128,7 @@ export default function MinimalTemplate({
             <div>
               <span className="block text-[11px] text-zinc-400 font-mono uppercase">Realização</span>
               <span className="block text-sm font-medium text-zinc-800 mt-1">
-                {event.ong?.name || "ONG Organizadora"}
+                {event.ong?.name || "Organização responsável"}
               </span>
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function MinimalTemplate({
             <span className="font-mono text-zinc-400">01</span>
             <div className="font-semibold text-zinc-900 text-sm">Recepção & Acolhimento</div>
             <p className="text-zinc-500 leading-relaxed">
-              Check-in com apresentação do voucher digital e boas-vindas da equipe da ONG.
+              Check-in com apresentação do voucher digital e boas-vindas da equipe da organização.
             </p>
           </div>
 
@@ -255,7 +255,7 @@ export default function MinimalTemplate({
 
       {/* Footer Minimalista */}
       <footer className="border-t border-zinc-100 py-8 text-center text-[11px] font-mono text-zinc-400">
-        <p>© {new Date().getFullYear()} {event.ong?.name || "ONG"}. ONGManager Platform.</p>
+        <p>© {new Date().getFullYear()} {event.ong?.name || "Organização"}. Plataforma SocialElo.</p>
       </footer>
     </div>
   );

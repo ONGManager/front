@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ONG Manager",
-  description: "Plataforma de gestão para ONGs com gerenciamento de membros, tarefas, finanças e eventos em um ambiente seguro e intuitivo.",
-  keywords: ["ONG Manager", "Gestão de ONGs", "Gerenciamento de ONGs", "ONG", "Gestão", "Gerenciamento", "Finanças", "Eventos", "Membros", "Tarefas", "Voluntários", "Doações", "ONGManager", "ONGManager Front"]
+  title: "SocialElo",
+  description: "Gestão que fortalece quem transforma. Plataforma para o terceiro setor com gerenciamento de membros, tarefas, finanças e eventos em um ambiente seguro e intuitivo.",
+  keywords: ["SocialElo", "Gestão do terceiro setor", "Gestão de organizações", "Organizações sociais", "Associações", "Finanças", "Eventos", "Membros", "Tarefas", "Voluntários", "Doações"]
 };
 
 export default function RootLayout({

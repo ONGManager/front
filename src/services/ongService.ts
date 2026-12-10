@@ -5,7 +5,7 @@ export async function getMyOngsApi() {
     const { data } = await api.get("/ong");
     return data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, "Erro ao buscar ONGs"));
+    throw new Error(getApiErrorMessage(error, "Erro ao buscar organizações"));
   }
 }
 
@@ -14,7 +14,7 @@ export async function createOngApi(name: string, description?: string, cnpj?: st
     const { data } = await api.post("/ong", { name, description, cnpj });
     return data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, "Erro ao criar ONG"));
+    throw new Error(getApiErrorMessage(error, "Erro ao criar organização"));
   }
 }
 
@@ -23,7 +23,7 @@ export async function getOngApi(ongId: string) {
     const { data } = await api.get(`/ong/${ongId}`);
     return data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, "Erro ao buscar ONG"));
+    throw new Error(getApiErrorMessage(error, "Erro ao buscar organização"));
   }
 }
 

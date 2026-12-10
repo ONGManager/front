@@ -232,7 +232,7 @@ export default function Header({ onOpenSidebar }: HeaderProps) {
                   }}
                   className="w-full text-left px-4 py-3 text-[var(--text)] hover:bg-[var(--surface-hover)]"
                 >
-                  Trocar ONG
+                  Trocar Organização
                 </button>
                 <button
                   type="button"

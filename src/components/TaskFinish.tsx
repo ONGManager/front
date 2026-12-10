@@ -11,7 +11,7 @@ export default function TaskFinish() {
     useEffect(() => {
         const storedOngId = localStorage.getItem("selectedOngId");
         if (!storedOngId) {
-            setError("ONG não selecionada");
+            setError("Organização não selecionada");
             setLoading(false);
             return;
         }

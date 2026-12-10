@@ -13,7 +13,7 @@ export default function QntdFunc() {
       try {
         const ongId = localStorage.getItem("selectedOngId");
         if (!ongId) {
-          setError("ONG não selecionada");
+          setError("Organização não selecionada");
           return;
         }
 
