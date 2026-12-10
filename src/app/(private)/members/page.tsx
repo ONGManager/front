@@ -73,6 +73,7 @@ export default function MembersPage() {
   // Modal Convite por Link
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const [inviteExpiresAt, setInviteExpiresAt] = useState<string | null>(null);
   const [generatingInvite, setGeneratingInvite] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -163,13 +164,15 @@ export default function MembersPage() {
   };
 
   // Gerar Link de convite
-  const handleOpenInviteModal = async () => {
+  const handleOpenInviteModal = async (renew = false) => {
     setInviteModalOpen(true);
     setCopied(false);
     setGeneratingInvite(true);
     try {
-      const data = await generateInviteApi(ongId);
+      const data = await generateInviteApi(ongId, renew);
       setInviteUrl(data.inviteUrl);
+      setInviteExpiresAt(data.expiresAt);
+      if (renew) toast.success("Novo link gerado. O anterior parou de funcionar.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao gerar link de convite");
     } finally {
@@ -305,7 +308,7 @@ export default function MembersPage() {
         subtitle="Convide voluntários, defina cargos e o que cada cargo pode ver e fazer."
         actions={
           <>
-            <button type="button" onClick={handleOpenInviteModal} className="btn-secondary">
+            <button type="button" onClick={() => handleOpenInviteModal()} className="btn-secondary">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
               </svg>
@@ -651,14 +654,30 @@ export default function MembersPage() {
                 </p>
                 <ul className="list-disc pl-4 space-y-1">
                   <li>O convite concede a função inicial de <strong>Voluntário</strong>.</li>
+                  <li>
+                    O link vale por 7 dias
+                    {inviteExpiresAt && (
+                      <>
+                        {" "}(até <strong>{new Date(inviteExpiresAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</strong>)
+                      </>
+                    )}
+                    . Se ele vazou, gere um novo: o anterior para de funcionar.
+                  </li>
                   <li>Você pode alterar o cargo a qualquer momento nesta tela; o que cada cargo vê fica em <strong>Permissões dos cargos</strong>.</li>
-                  <li>Se a pessoa já foi um membro inativado, aceitar o convite reativará o acesso dela.</li>
+                  <li>Membro inativado não volta pelo link. Para reativar, cadastre de novo em <strong>Novo voluntário</strong> com o mesmo e-mail.</li>
                 </ul>
               </div>
             </>
           )}
         </ModalBody>
-        <ModalFooter>
+        <ModalFooter className="justify-between!">
+          <ModalButton
+            variant="ghost"
+            onClick={() => handleOpenInviteModal(true)}
+            disabled={generatingInvite}
+          >
+            Gerar novo link
+          </ModalButton>
           <ModalButton
             variant="secondary"
             onClick={() => setInviteModalOpen(false)}

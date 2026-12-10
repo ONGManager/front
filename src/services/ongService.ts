@@ -49,9 +49,13 @@ export async function createVolunteerApi(
   }
 }
 
-export async function generateInviteApi(ongId: string): Promise<{ inviteUrl: string; token: string; createdAt: string }> {
+/** Link de convite (vale 7 dias). `renew` invalida os links anteriores e gera um novo. */
+export async function generateInviteApi(
+  ongId: string,
+  renew = false,
+): Promise<{ inviteUrl: string; token: string; createdAt: string; expiresAt: string }> {
   try {
-    const { data } = await api.post(`/ong/${ongId}/invites`);
+    const { data } = await api.post(`/ong/${ongId}/invites`, { renew });
     return data;
   } catch (error) {
     throw new Error(getApiErrorMessage(error, "Erro ao gerar link de convite"));

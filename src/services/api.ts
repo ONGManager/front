@@ -43,31 +43,16 @@ api.interceptors.request.use((config) => {
     }
   }
 
-  const finalContentType =
-    (config.headers as Record<string, string | undefined>)?.["Content-Type"] ??
-    (config.headers as Record<string, string | undefined>)?.["content-type"];
-
-  console.log("[API][REQUEST]", {
-    method: config.method,
-    url: `${config.baseURL ?? ""}${config.url ?? ""}`,
-    contentType: finalContentType,
-    dataType: typeof config.data,
-    data: config.data,
-  });
-
+  // Não registrar o corpo das requisições: login, cadastro e troca de senha levam senhas
   return config;
 });
 
+// Em desenvolvimento, só método, rota e status do erro (sem corpo da requisição)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (axios.isAxiosError(error)) {
-      console.log("[API][RESPONSE_ERROR]", {
-        status: error.response?.status,
-        data: error.response?.data,
-        method: error.config?.method,
-        url: `${error.config?.baseURL ?? ""}${error.config?.url ?? ""}`,
-      });
+    if (process.env.NODE_ENV !== "production" && axios.isAxiosError(error)) {
+      console.warn("[API]", error.config?.method?.toUpperCase(), error.config?.url, error.response?.status ?? "sem resposta");
     }
 
     return Promise.reject(error);
