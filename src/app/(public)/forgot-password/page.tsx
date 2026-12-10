@@ -79,7 +79,7 @@ export default function ForgotPassword() {
                     setIsSubmitted(false);
                     setEmail("");
                   }}
-                  className="w-full border-purple-600! text-purple-600! hover:bg-purple-50! dark:hover:bg-purple-950/30"
+                  className="w-full border-brand-600! text-brand-600! hover:bg-brand-50! dark:hover:bg-brand-950/30"
                 >
                   Tentar com outro e-mail
                 </Button>
@@ -109,7 +109,7 @@ export default function ForgotPassword() {
                 color="primary"
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-medium cursor-pointer shadow-md disabled:opacity-60"
+                className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-medium cursor-pointer shadow-md disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <span className="flex items-center justify-center gap-2">

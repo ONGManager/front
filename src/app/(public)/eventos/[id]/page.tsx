@@ -103,7 +103,7 @@ export default function PublicEventLandingPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-6 text-white text-center">
-        <div className="w-14 h-14 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mb-4" />
+        <div className="w-14 h-14 border-4 border-brand-500/30 border-t-brand-500 rounded-full animate-spin mb-4" />
         <h2 className="text-xl font-bold tracking-tight">Carregando experiência do evento...</h2>
         <p className="text-slate-400 text-sm mt-1">Aguarde um instante.</p>
       </div>
@@ -126,7 +126,7 @@ export default function PublicEventLandingPage() {
           <div className="pt-2">
             <button
               onClick={() => router.push("/")}
-              className="w-full py-3 px-6 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm transition-colors shadow-lg"
+              className="w-full py-3 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-colors shadow-lg"
             >
               Ir para o SocialElo
             </button>
@@ -141,7 +141,7 @@ export default function PublicEventLandingPage() {
       <TemplateRenderer
         template={event.landingTemplate || "modern"}
         event={event}
-        primaryColor={event.primaryColor || "#7c3aed"}
+        primaryColor={event.primaryColor || "#0F766E"}
         ctaText={event.ctaText || "Garantir meu Ingresso"}
         onRegister={handleRegister}
         submitting={submitting}

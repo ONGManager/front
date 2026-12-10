@@ -264,7 +264,7 @@ export default function Register() {
               <motion.div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                   step >= 1
-                    ? "bg-purple-600 text-white"
+                    ? "bg-brand-600 text-white"
                     : "bg-[var(--surface-hover)] text-[var(--muted)]"
                 }`}
                 animate={{ scale: step === 1 ? 1.05 : 1 }}
@@ -273,7 +273,7 @@ export default function Register() {
               </motion.div>
               <div className="flex-1 h-1.5 mx-2 bg-[var(--surface-hover)] rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-purple-600"
+                  className="h-full bg-brand-600"
                   animate={{
                     width: step === 1 ? "33%" : step === 2 ? "66%" : "100%",
                   }}
@@ -283,7 +283,7 @@ export default function Register() {
               <motion.div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                   step >= 2
-                    ? "bg-purple-600 text-white"
+                    ? "bg-brand-600 text-white"
                     : "bg-[var(--surface-hover)] text-[var(--muted)]"
                 }`}
                 animate={{ scale: step === 2 ? 1.05 : 1 }}
@@ -292,7 +292,7 @@ export default function Register() {
               </motion.div>
               <div className="flex-1 h-1.5 mx-2 bg-[var(--surface-hover)] rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-purple-600"
+                  className="h-full bg-brand-600"
                   animate={{
                     width: step === 3 ? "100%" : "0%",
                   }}
@@ -302,7 +302,7 @@ export default function Register() {
               <motion.div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                   step === 3
-                    ? "bg-purple-600 text-white"
+                    ? "bg-brand-600 text-white"
                     : "bg-[var(--surface-hover)] text-[var(--muted)]"
                 }`}
                 animate={{ scale: step === 3 ? 1.05 : 1 }}
@@ -338,7 +338,7 @@ export default function Register() {
                       type="text"
                       placeholder="Digite o nome da sua organização"
                       {...register("nomeOng")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
+                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
                         errors.nomeOng
                           ? "border-red-500"
                           : "border-[var(--input-border)]"
@@ -365,7 +365,7 @@ export default function Register() {
                         handleCNPJChange(e);
                       }}
                       maxLength={18}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
+                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
                         errors.cnpj
                           ? "border-red-500"
                           : "border-[var(--input-border)]"
@@ -382,7 +382,7 @@ export default function Register() {
                     variant="contained"
                     type="button"
                     onClick={handleNextStep}
-                    className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold mt-2 cursor-pointer shadow-md"
+                    className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold mt-2 cursor-pointer shadow-md"
                   >
                     Continuar
                   </Button>
@@ -407,7 +407,7 @@ export default function Register() {
                       type="text"
                       placeholder="Digite o seu nome completo"
                       {...register("nomeResponsavel")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
+                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
                         errors.nomeResponsavel
                           ? "border-red-500"
                           : "border-[var(--input-border)]"
@@ -428,7 +428,7 @@ export default function Register() {
                       type="email"
                       placeholder="seu@email.com"
                       {...register("email")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
+                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
                         errors.email
                           ? "border-red-500"
                           : "border-[var(--input-border)]"
@@ -450,7 +450,7 @@ export default function Register() {
                       placeholder="Mínimo 8 caracteres"
                       {...register("password")}
                       onKeyDown={handleSenhaKeyDown}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
+                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
                         errors.password
                           ? "border-red-500"
                           : "border-[var(--input-border)]"
@@ -478,7 +478,7 @@ export default function Register() {
                       type={showConfirmPassword ? "text" : "password"}
                       placeholder="Repita sua senha"
                       {...register("confirmPassword")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition ${
+                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
                         errors.confirmPassword
                           ? "border-red-500"
                           : "border-[var(--input-border)]"
@@ -503,7 +503,7 @@ export default function Register() {
                       variant="outlined"
                       type="button"
                       onClick={() => setStep(1)}
-                      className="w-1/2 h-11 border-purple-600! text-purple-700! hover:bg-purple-100! font-bold cursor-pointer"
+                      className="w-1/2 h-11 border-brand-600! text-brand-700! hover:bg-brand-100! font-bold cursor-pointer"
                     >
                       Voltar
                     </Button>
@@ -512,7 +512,7 @@ export default function Register() {
                       type="button"
                       onClick={handleRequestVerificationCode}
                       disabled={isSendingCode}
-                      className="w-1/2 h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md"
+                      className="w-1/2 h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md"
                     >
                       {isSendingCode ? "Enviando..." : "Avançar"}
                     </Button>
@@ -530,7 +530,7 @@ export default function Register() {
                   transition={{ duration: 0.2 }}
                   className="flex flex-col items-center w-full text-center"
                 >
-                  <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-950/50 text-purple-600 flex items-center justify-center mb-3 shadow-inner">
+                  <div className="w-12 h-12 rounded-full bg-brand-100 dark:bg-brand-950/50 text-brand-600 flex items-center justify-center mb-3 shadow-inner">
                     <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
@@ -548,7 +548,7 @@ export default function Register() {
                   <div
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold mb-5 transition ${
                       timeLeft > 60
-                        ? "bg-purple-500/10 text-purple-600 border border-purple-200 dark:border-purple-800"
+                        ? "bg-brand-500/10 text-brand-600 border border-brand-200 dark:border-brand-800"
                         : timeLeft > 0
                         ? "bg-amber-500/10 text-amber-600 border border-amber-300 animate-pulse"
                         : "bg-red-500/10 text-red-600 border border-red-300"
@@ -583,7 +583,7 @@ export default function Register() {
                           value={digit}
                           onChange={(e) => handleCodeChange(index, e.target.value)}
                           onKeyDown={(e) => handleKeyDown(index, e)}
-                          className="w-12 h-13 text-center text-xl font-bold bg-[var(--input)] text-[var(--text)] border-2 border-[var(--input-border)] rounded-xl focus:border-purple-600 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition font-mono"
+                          className="w-12 h-13 text-center text-xl font-bold bg-[var(--input)] text-[var(--text)] border-2 border-[var(--input-border)] rounded-xl focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30 focus:outline-none transition font-mono"
                           autoFocus={index === 0}
                         />
                       ))}
@@ -593,7 +593,7 @@ export default function Register() {
                       variant="contained"
                       type="submit"
                       disabled={isLoading || verificationCode.join("").length !== 6 || timeLeft === 0}
-                      className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md mb-3 transition"
+                      className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md mb-3 transition"
                     >
                       {isLoading ? "Validando e Cadastrando..." : "Confirmar e Criar Organização"}
                     </Button>
@@ -611,7 +611,7 @@ export default function Register() {
                         type="button"
                         onClick={handleResendCode}
                         disabled={resendCooldown > 0 || isSendingCode}
-                        className="text-purple-600 font-semibold hover:underline disabled:text-[var(--muted)] disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+                        className="text-brand-600 font-semibold hover:underline disabled:text-[var(--muted)] disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
                       >
                         {isSendingCode
                           ? "Enviando..."

@@ -323,7 +323,7 @@ export default function KanbanPage() {
           <Button
             variant="contained"
             onClick={openCreateModal}
-            className="bg-purple-600! hover:bg-purple-700!"
+            className="bg-brand-600! hover:bg-brand-700!"
           >
             Nova Tarefa
           </Button>
@@ -400,7 +400,7 @@ export default function KanbanPage() {
                             e.stopPropagation();
                             openEditModal(task);
                           }}
-                          className="text-white text-xs font-semibold px-2.5 py-1 rounded hover:bg-blue-700 bg-blue-600 cursor-pointer"
+                          className="text-white text-xs font-semibold px-2.5 py-1 rounded hover:bg-brand-700 bg-brand-600 cursor-pointer"
                         >
                           Editar
                         </button>
@@ -435,7 +435,7 @@ export default function KanbanPage() {
               ? "Atualize as informações, prazos e responsáveis da tarefa."
               : "Defina o escopo, prioridade e responsável para organizar o fluxo de trabalho."
           }
-          iconVariant="purple"
+          iconVariant="brand"
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -648,7 +648,7 @@ export default function KanbanPage() {
                         : selectedTaskDetails.status === "em_andamento"
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
                         : selectedTaskDetails.status === "aguardando_aprovacao"
-                        ? "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300"
+                        ? "bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300"
                         : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                     }`}
                   >
@@ -667,7 +667,7 @@ export default function KanbanPage() {
                         : selectedTaskDetails.priority === "alta"
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
                         : selectedTaskDetails.priority === "media"
-                        ? "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300"
+                        ? "bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300"
                         : "bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
                     }`}
                   >
@@ -699,7 +699,7 @@ export default function KanbanPage() {
               {/* Histórico */}
               <div>
                 <h5 className="font-bold text-sm text-[var(--text)] mb-2.5 flex items-center gap-2">
-                  <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   Histórico de Alterações

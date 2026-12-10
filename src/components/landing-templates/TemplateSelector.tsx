@@ -17,7 +17,7 @@ const TEMPLATES: TemplateOption[] = [
     name: "Modern Impact",
     tagline: "Visual noturno, glassmorphism e badges luminosas com contadores de impacto.",
     badge: "Recomendado",
-    badgeColor: "bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300",
+    badgeColor: "bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300",
     previewClass: "bg-slate-950 border-slate-800",
   },
   {
@@ -47,7 +47,7 @@ interface TemplateSelectorProps {
 export default function TemplateSelector({
   selectedTemplate,
   onChange,
-  primaryColor = "#7c3aed",
+  primaryColor = "#0F766E",
 }: TemplateSelectorProps) {
   return (
     <div className="space-y-3">
@@ -70,7 +70,7 @@ export default function TemplateSelector({
               onClick={() => onChange(tmpl.id)}
               className={`group text-left relative p-3 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between ${
                 isSelected
-                  ? "border-purple-600 bg-purple-50/40 dark:bg-purple-950/30 shadow-md ring-2 ring-purple-500/20"
+                  ? "border-brand-600 bg-brand-50/40 dark:bg-brand-950/30 shadow-md ring-2 ring-brand-500/20"
                   : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm"
               }`}
             >

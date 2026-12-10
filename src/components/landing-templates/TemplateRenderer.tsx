@@ -27,13 +27,13 @@ export interface TemplateRendererProps {
 export default function TemplateRenderer({
   template = "modern",
   event,
-  primaryColor = "#7c3aed",
+  primaryColor = "#0F766E",
   ctaText = "Garantir meu Ingresso",
   onRegister,
   submitting = false,
   ticketResult = null,
 }: TemplateRendererProps) {
-  const activeColor = primaryColor || "#7c3aed";
+  const activeColor = primaryColor || "#0F766E";
   const activeCta = ctaText || "Garantir meu Ingresso";
 
   const templateComponent = () => {

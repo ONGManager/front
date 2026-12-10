@@ -35,6 +35,7 @@ import TemplateSelector from "@/src/components/landing-templates/TemplateSelecto
 import TemplateRenderer from "@/src/components/landing-templates/TemplateRenderer";
 
 const COLOR_PRESETS = [
+  { name: "Petróleo SocialElo", hex: "#0F766E" },
   { name: "Roxo Real", hex: "#7c3aed" },
   { name: "Azul Oceano", hex: "#2563eb" },
   { name: "Verde Esmeralda", hex: "#059669" },
@@ -191,7 +192,7 @@ export default function EventsPage() {
   // Estados de Landing Page
   const [hasLandingPage, setHasLandingPage] = useState(false);
   const [landingTemplate, setLandingTemplate] = useState<"modern" | "warm" | "minimal">("modern");
-  const [primaryColor, setPrimaryColor] = useState("#7c3aed");
+  const [primaryColor, setPrimaryColor] = useState("#0F766E");
   const [bannerUrl, setBannerUrl] = useState("");
   const [ctaText, setCtaText] = useState("Garantir meu Ingresso");
 
@@ -297,7 +298,7 @@ export default function EventsPage() {
     setEventStatus("ativo");
     setHasLandingPage(false);
     setLandingTemplate("modern");
-    setPrimaryColor("#7c3aed");
+    setPrimaryColor("#0F766E");
     setBannerUrl("");
     setCtaText("Garantir meu Ingresso");
     setEventModalOpen(true);
@@ -319,7 +320,7 @@ export default function EventsPage() {
     setEventStatus(event.status);
     setHasLandingPage(Boolean(event.hasLandingPage));
     setLandingTemplate(event.landingTemplate || "modern");
-    setPrimaryColor(event.primaryColor || "#7c3aed");
+    setPrimaryColor(event.primaryColor || "#0F766E");
     setBannerUrl(event.bannerUrl || "");
     setCtaText(event.ctaText || "Garantir meu Ingresso");
     setEventModalOpen(true);
@@ -576,7 +577,7 @@ export default function EventsPage() {
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white font-semibold text-sm shadow-sm hover:shadow-md active:scale-95 transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-sm shadow-sm hover:shadow-md active:scale-95 transition-all cursor-pointer"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -593,7 +594,7 @@ export default function EventsPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               Total de Eventos
             </span>
-            <div className="w-8 h-8 rounded-lg bg-purple-500/15 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <div className="w-8 h-8 rounded-lg bg-brand-500/15 flex items-center justify-center text-brand-600 dark:text-brand-400">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -641,13 +642,13 @@ export default function EventsPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               Convidados Inscritos
             </span>
-            <div className="w-8 h-8 rounded-lg bg-purple-500/15 flex items-center justify-center text-purple-600 dark:text-purple-400">
+            <div className="w-8 h-8 rounded-lg bg-brand-500/15 flex items-center justify-center text-brand-600 dark:text-brand-400">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
           </div>
-          <div className="text-2xl md:text-3xl font-extrabold text-purple-600 dark:text-purple-400 mt-3">
+          <div className="text-2xl md:text-3xl font-extrabold text-brand-600 dark:text-brand-400 mt-3">
             {stats.totalGuests}
           </div>
         </div>
@@ -666,7 +667,7 @@ export default function EventsPage() {
             placeholder="Buscar por título ou local do evento..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] placeholder-[var(--icon)] focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] placeholder-[var(--icon)] focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -684,7 +685,7 @@ export default function EventsPage() {
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 statusFilter === tab.id
-                  ? "bg-purple-600 text-white shadow-xs"
+                  ? "bg-brand-600 text-white shadow-xs"
                   : "text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
               }`}
             >
@@ -697,7 +698,7 @@ export default function EventsPage() {
       {/* Grade de Eventos */}
       {filteredEvents.length === 0 ? (
         <div className="text-center py-16 px-4 bg-[var(--surface)] rounded-2xl border border-[var(--surface-border)]">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-purple-500/15 flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brand-500/15 flex items-center justify-center text-brand-600 dark:text-brand-400">
             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -712,7 +713,7 @@ export default function EventsPage() {
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs transition-all cursor-pointer shadow-sm"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all cursor-pointer shadow-sm"
             >
               Cadastrar Primeiro Evento
             </button>
@@ -765,7 +766,7 @@ export default function EventsPage() {
                       )}
 
                       {event.hasLandingPage && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-coral-50 text-coral-700 dark:bg-coral-950/60 dark:text-coral-300 border border-coral-200 dark:border-coral-800/60">
                           <span>✨</span>
                           <span>Landing Page</span>
                         </span>
@@ -777,7 +778,7 @@ export default function EventsPage() {
                         <Tooltip title="Editar Evento">
                           <button
                             onClick={() => handleOpenEditModal(event)}
-                            className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--muted)] hover:text-purple-600 dark:hover:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-xl flex items-center justify-center text-[var(--muted)] hover:text-brand-600 dark:hover:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950/50 transition-colors cursor-pointer"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -817,14 +818,14 @@ export default function EventsPage() {
                   {/* Informações de Data e Local */}
                   <div className="space-y-1.5 mb-4">
                     <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                      <svg className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                       <span className="font-medium text-[var(--text)]">{dateFormatted}</span>
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                      <svg className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
@@ -846,8 +847,8 @@ export default function EventsPage() {
                           occupancyPct >= 100
                             ? "bg-amber-500"
                             : occupancyPct >= 80
-                            ? "bg-purple-600"
-                            : "bg-purple-500"
+                            ? "bg-brand-600"
+                            : "bg-brand-500"
                         }`}
                         style={{ width: `${occupancyPct}%` }}
                       />
@@ -865,7 +866,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyInviteLink(event)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 active:scale-95 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60 active:scale-95 transition-all cursor-pointer"
                       title="Copiar link de convite rápido"
                     >
                       <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -879,7 +880,7 @@ export default function EventsPage() {
                         href={`/eventos/${event.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 active:scale-95 transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-coral-50 hover:bg-coral-100 text-coral-700 dark:bg-coral-950/60 dark:hover:bg-coral-900/60 dark:text-coral-300 border border-coral-200 dark:border-coral-800/60 active:scale-95 transition-all cursor-pointer"
                         title="Abrir landing page pública em nova aba"
                       >
                         <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -893,7 +894,7 @@ export default function EventsPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenGuestsModal(event)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -919,7 +920,7 @@ export default function EventsPage() {
         <ModalHeader
           title={editingEventId ? "Editar Evento" : "Cadastrar Novo Evento"}
           subtitle="Configure as informações do evento, regras de inscrições e página pública."
-          iconVariant="purple"
+          iconVariant="brand"
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -1070,7 +1071,7 @@ export default function EventsPage() {
 
             {/* SEÇÃO: PÁGINA DE DIVULGAÇÃO / LANDING PAGE */}
             <div className="pt-2 border-t border-[var(--surface-border)] flex flex-col gap-5">
-              <div className="flex items-center justify-between p-4 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200/70 dark:border-purple-800/50">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-brand-50/60 dark:bg-brand-950/20 border border-brand-200/70 dark:border-brand-800/50">
                 <div className="pr-4">
                   <h4 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
                     <span>✨</span>
@@ -1087,7 +1088,7 @@ export default function EventsPage() {
                     onChange={(e) => setHasLandingPage(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-purple-600"></div>
+                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-600"></div>
                 </label>
               </div>
 
@@ -1113,7 +1114,7 @@ export default function EventsPage() {
                           onClick={() => setPrimaryColor(p.hex)}
                           className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                             primaryColor.toLowerCase() === p.hex.toLowerCase()
-                              ? "border-purple-600 bg-white dark:bg-slate-800 shadow-xs ring-2 ring-purple-500/20"
+                              ? "border-brand-600 bg-white dark:bg-slate-800 shadow-xs ring-2 ring-brand-500/20"
                               : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-slate-300"
                           }`}
                         >
@@ -1196,7 +1197,7 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setPreviewModalOpen(true)}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1277,7 +1278,7 @@ export default function EventsPage() {
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
                 <span>Pré-visualização em Tempo Real</span>
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 shrink-0">
+                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30 shrink-0">
                   {landingTemplate}
                 </span>
               </h3>
@@ -1295,7 +1296,7 @@ export default function EventsPage() {
                 onClick={() => setPreviewViewport("desktop")}
                 className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
                   previewViewport === "desktop"
-                    ? "bg-purple-600 text-white shadow-xs"
+                    ? "bg-brand-600 text-white shadow-xs"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1307,7 +1308,7 @@ export default function EventsPage() {
                 onClick={() => setPreviewViewport("mobile")}
                 className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-all ${
                   previewViewport === "mobile"
-                    ? "bg-purple-600 text-white shadow-xs"
+                    ? "bg-brand-600 text-white shadow-xs"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1361,7 +1362,7 @@ export default function EventsPage() {
         <ModalHeader
           title="Inscritos no Evento"
           subtitle={selectedEventForGuests?.title}
-          iconVariant="purple"
+          iconVariant="brand"
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -1374,7 +1375,7 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyInviteLink(selectedEventForGuests)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:hover:bg-brand-900/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60 active:scale-95 transition-all cursor-pointer"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
@@ -1387,7 +1388,7 @@ export default function EventsPage() {
                 type="button"
                 onClick={handleExportGuestsCSV}
                 disabled={guests.length === 0}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs hover:shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-50"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -1423,7 +1424,7 @@ export default function EventsPage() {
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
                 Vagas Restantes
               </span>
-              <div className="text-lg font-extrabold text-purple-600 dark:text-purple-400 mt-0.5">
+              <div className="text-lg font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">
                 {Math.max(
                   0,
                   (selectedEventForGuests?.maxTickets || 0) -
@@ -1440,7 +1441,7 @@ export default function EventsPage() {
               placeholder="Buscar por nome, e-mail ou código do ingresso..."
               value={guestSearch}
               onChange={(e) => setGuestSearch(e.target.value)}
-              className="flex-1 px-3 py-2 text-xs rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] placeholder-[var(--icon)] focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="flex-1 px-3 py-2 text-xs rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] placeholder-[var(--icon)] focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
 
             <div className="flex items-center gap-1 shrink-0">
@@ -1450,7 +1451,7 @@ export default function EventsPage() {
                   onClick={() => setGuestStatusFilter(st)}
                   className={`px-3 py-1 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
                     guestStatusFilter === st
-                      ? "bg-purple-600 text-white shadow-2xs"
+                      ? "bg-brand-600 text-white shadow-2xs"
                       : "bg-[var(--surface-hover)] text-[var(--muted)] hover:text-[var(--text)] border border-[var(--surface-border)]"
                   }`}
                 >
@@ -1494,7 +1495,7 @@ export default function EventsPage() {
                       </td>
 
                       <td className="py-2.5 px-3">
-                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800/60">
                           {guest.ticketCode}
                         </span>
                       </td>
@@ -1505,7 +1506,7 @@ export default function EventsPage() {
                             guest.status === "presente"
                               ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                               : guest.status === "confirmado"
-                              ? "bg-purple-500/15 text-purple-600 dark:text-purple-400"
+                              ? "bg-brand-500/15 text-brand-600 dark:text-brand-400"
                               : "bg-red-500/15 text-red-600 dark:text-red-400"
                           }`}
                         >
@@ -1522,7 +1523,7 @@ export default function EventsPage() {
                               className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                                 guest.status === "presente"
                                   ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
-                                  : "bg-purple-600 hover:bg-purple-700 text-white shadow-2xs active:scale-95"
+                                  : "bg-brand-600 hover:bg-brand-700 text-white shadow-2xs active:scale-95"
                               }`}
                             >
                               {guest.status === "presente" ? (

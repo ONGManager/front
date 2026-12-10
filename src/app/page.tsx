@@ -138,7 +138,7 @@ function HomeContent() {
               variant="contained"
               color="primary"
               type="submit"
-              className="w-full h-10 bg-purple-600! hover:bg-purple-700! text-white cursor-pointer"
+              className="w-full h-10 bg-brand-600! hover:bg-brand-700! text-white cursor-pointer"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Entrando..." : "Entrar"}

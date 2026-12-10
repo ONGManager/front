@@ -44,7 +44,7 @@ export default function ModernTemplate({
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-purple-500 selection:text-white relative overflow-hidden"
+      className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-brand-500 selection:text-white relative overflow-hidden"
       style={{ "--template-primary": primaryColor } as React.CSSProperties}
     >
       {/* Luz ambiente / Aurora Gradient */}

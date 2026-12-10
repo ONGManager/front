@@ -235,7 +235,7 @@ export default function MembersPage() {
   const getRoleBadgeStyle = (role: string) => {
     switch (role) {
       case "admin":
-        return "bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border-purple-300 dark:border-purple-800";
+        return "bg-brand-100 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300 border-brand-300 dark:border-brand-800";
       case "finance_manager":
         return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800";
       case "member":
@@ -269,7 +269,7 @@ export default function MembersPage() {
           <Button
             variant="outlined"
             onClick={handleOpenInviteModal}
-            className="border-purple-600! text-purple-600! hover:bg-purple-50! dark:hover:bg-purple-950/30! font-medium normal-case"
+            className="border-brand-600! text-brand-600! hover:bg-brand-50! dark:hover:bg-brand-950/30! font-medium normal-case"
             startIcon={
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -281,7 +281,7 @@ export default function MembersPage() {
           <Button
             variant="contained"
             onClick={openVolunteerModal}
-            className="bg-purple-600! hover:bg-purple-700! text-white font-medium normal-case shadow-sm"
+            className="bg-brand-600! hover:bg-brand-700! text-white font-medium normal-case shadow-sm"
             startIcon={
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -306,7 +306,7 @@ export default function MembersPage() {
             placeholder="Buscar por nome ou e-mail..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-[var(--input)] border border-[var(--input-border)] rounded-lg text-sm text-[var(--text)] placeholder-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors"
+            className="w-full pl-9 pr-3 py-2 bg-[var(--input)] border border-[var(--input-border)] rounded-lg text-sm text-[var(--text)] placeholder-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors"
           />
         </div>
         <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
@@ -340,7 +340,7 @@ export default function MembersPage() {
                     {/* Membro */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-center text-sm border border-purple-200 dark:border-purple-800 shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center text-sm border border-brand-200 dark:border-brand-800 shrink-0">
                           {member.user.name
                             .split(" ")
                             .map((n) => n[0])
@@ -352,7 +352,7 @@ export default function MembersPage() {
                           <div className="font-medium text-[var(--text)] flex items-center gap-2">
                             {member.user.name}
                             {isSelf && (
-                              <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-sm bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300">
+                              <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-sm bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300">
                                 Você
                               </span>
                             )}
@@ -383,7 +383,7 @@ export default function MembersPage() {
                                 )
                               }
                               disabled={isUpdatingThisRole}
-                              className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border appearance-none pr-7 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all bg-[var(--input)] text-[var(--text)] ${getRoleBadgeStyle(
+                              className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border appearance-none pr-7 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all bg-[var(--input)] text-[var(--text)] ${getRoleBadgeStyle(
                                 member.role,
                               )}`}
                             >
@@ -463,7 +463,7 @@ export default function MembersPage() {
         <ModalHeader
           title="Convidar Membro via Link"
           subtitle="Gere um link seguro para permitir a entrada de novos voluntários na organização."
-          iconVariant="purple"
+          iconVariant="brand"
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -488,7 +488,7 @@ export default function MembersPage() {
                     type="text"
                     readOnly
                     value={inviteUrl}
-                    className="flex-1 h-11 px-3.5 bg-[var(--input)] border border-[var(--input-border)] rounded-xl text-sm text-[var(--text)] select-all focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono"
+                    className="flex-1 h-11 px-3.5 bg-[var(--input)] border border-[var(--input-border)] rounded-xl text-sm text-[var(--text)] select-all focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono"
                   />
                   <button
                     type="button"
@@ -496,7 +496,7 @@ export default function MembersPage() {
                     className={`h-11 px-4 rounded-xl font-semibold text-sm shrink-0 transition-all flex items-center gap-2 cursor-pointer ${
                       copied
                         ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                        : "bg-purple-600 hover:bg-purple-700 text-white"
+                        : "bg-brand-600 hover:bg-brand-700 text-white"
                     }`}
                   >
                     {copied ? (
@@ -518,7 +518,7 @@ export default function MembersPage() {
                 </div>
               </div>
 
-              <div className="bg-purple-50 dark:bg-purple-950/30 p-3.5 rounded-xl border border-purple-200 dark:border-purple-900/40 text-xs text-purple-700 dark:text-purple-300 leading-relaxed">
+              <div className="bg-brand-50 dark:bg-brand-950/30 p-3.5 rounded-xl border border-brand-200 dark:border-brand-900/40 text-xs text-brand-700 dark:text-brand-300 leading-relaxed">
                 <p className="font-bold mb-1.5 flex items-center gap-1.5">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -585,7 +585,7 @@ export default function MembersPage() {
           <ModalHeader
             title="Cadastrar Novo Voluntário"
             subtitle="Crie um login direto para o voluntário acessar a organização com a senha temporária definida abaixo."
-            iconVariant="purple"
+            iconVariant="brand"
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -605,7 +605,7 @@ export default function MembersPage() {
                 placeholder="Ex: Carlos Eduardo da Silva"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-2xs"
+                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
               />
             </div>
 
@@ -619,7 +619,7 @@ export default function MembersPage() {
                 placeholder="Ex: voluntario@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-2xs"
+                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
               />
             </div>
 
@@ -634,7 +634,7 @@ export default function MembersPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength={8}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-2xs"
+                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
               />
               <p className="text-[11px] text-[var(--muted)] mt-1.5">
                 O voluntário poderá alterar esta senha posteriormente nas configurações de perfil.

@@ -3,53 +3,102 @@
 /* As classes dark: seguem o tema escolhido no app (data-theme), não o tema do sistema operacional */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Identidade SocialElo: petróleo (brand-600 = #0F766E) e coral (coral-500 = #F2734F).
+   Uso: bg-brand-600, text-coral-700 etc. Fonte única: Figtree. */
+/* inline: a variável --font-figtree (next/font) só existe a partir do <body> */
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #0d9488;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-800: #134e4a;
+  --color-brand-900: #0f3d3a;
+  --color-brand-950: #082b29;
+
+  --color-coral-50: #fef4f0;
+  --color-coral-100: #fde6dd;
+  --color-coral-200: #fbcab9;
+  --color-coral-300: #f8a68c;
+  --color-coral-400: #f5896b;
+  --color-coral-500: #f2734f;
+  --color-coral-600: #d85a37;
+  --color-coral-700: #b9472a;
+  --color-coral-800: #963a24;
+  --color-coral-900: #7a3221;
+  --color-coral-950: #421a10;
+}
+
 :root {
-  --bg: #f3f4f6;
-  --surface: #dedbdb;
-  --surface-border: #dedbdb;
-  --surface-hover: #f9fafb;
-  --divider: #f3f4f6;
+  --bg: #f5f7f6;
+  --surface: #ffffff;
+  --surface-border: #e3e8e6;
+  --surface-hover: #eef3f1;
+  --divider: #e3e8e6;
   --text: #111827;
   --muted: #17191d;
   --icon: #374151;
-  --accent: #7c3aed;
-  --accent-soft: #c7bff1;
-  --accent-border: #c4b5fd;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --accent-border: #99f6e4;
   --input: #ffffff;
   --input-border: #d1d5db;
-  --input-hover: #c4b5fd;
-  --input-ring: #7c3aed;
-  --table-head: #b0b0b0;
-  --card-border: #e5e7eb;
+  --input-hover: #5eead4;
+  --input-ring: #0f766e;
+  --table-head: #dfe7e4;
+  --card-border: #e3e8e6;
   --danger: #dc2626;
   --danger-soft: #fee2e2;
   --force-text: #000000;
   --card: #ffffff;
+
+  /* Sidebar: sempre escura (verde-escuro no tema claro) */
+  --sidebar-bg: #0f3d3a;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-text: #ffffff;
+  --sidebar-muted: #b4cdc9;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active-bg: rgba(45, 212, 191, 0.18);
+  --sidebar-active-text: #5eead4;
 }
 
 [data-theme="dark"] {
-  --bg: #0f172a;
-  --surface: #111827;
-  --surface-border: #1f2937;
-  --surface-hover: #1f2937;
-  --divider: #1f2937;
+  --bg: #0e1011;
+  --surface: #121415;
+  --surface-border: #2b2f30;
+  --surface-hover: #1f2324;
+  --divider: #2b2f30;
   --text: #e5e7eb;
   --muted: #9ca3af;
   --icon: #9ca3af;
-  --accent: #c4b5fd;
-  --accent-soft: #1e1b4b;
-  --accent-border: #4c1d95;
-  --input: #0f172a;
-  --input-border: #334155;
-  --input-hover: #4c1d95;
-  --input-ring: #c4b5fd;
-  --table-head: #0b1220;
-  --card-border: #1f2937;
+  --accent: #2dd4bf;
+  --accent-soft: #0f3d3a;
+  --accent-border: #115e59;
+  --input: #121415;
+  --input-border: #2b2f30;
+  --input-hover: #115e59;
+  --input-ring: #2dd4bf;
+  --table-head: #121415;
+  --card-border: #2b2f30;
   --danger: #f87171;
   --danger-soft: #691212;
   --force-text: #ffffff;
-  --card: #121824;
-  --text-purple: #9d00ff;
+  --card: #181a1b;
+
+  --sidebar-bg: #121415;
+  --sidebar-border: #2b2f30;
+  --sidebar-text: #e5e7eb;
+  --sidebar-muted: #9ca3af;
+  --sidebar-hover: #1f2324;
+  --sidebar-active-bg: #0f3d3a;
+  --sidebar-active-text: #2dd4bf;
 }
 
 /* Classes customizadas com Tailwind utilities */

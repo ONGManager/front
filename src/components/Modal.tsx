@@ -77,7 +77,7 @@ export interface ModalHeaderProps {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   icon?: React.ReactNode;
-  iconVariant?: "purple" | "danger" | "warning" | "emerald" | "blue" | "neutral";
+  iconVariant?: "brand" | "danger" | "warning" | "emerald" | "blue" | "neutral";
   onClose?: () => void;
   closeDisabled?: boolean;
   actions?: React.ReactNode;
@@ -89,7 +89,7 @@ export function ModalHeader({
   title,
   subtitle,
   icon,
-  iconVariant = "purple",
+  iconVariant = "brand",
   onClose,
   closeDisabled = false,
   actions,
@@ -97,7 +97,7 @@ export function ModalHeader({
   className = "",
 }: ModalHeaderProps) {
   const iconBgClasses = {
-    purple: "bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/50",
+    brand: "bg-brand-100 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-brand-800/50",
     danger: "bg-red-100 dark:bg-red-950/70 text-red-600 dark:text-red-400 border border-red-200/60 dark:border-red-800/50",
     warning: "bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/50",
     emerald: "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/50",
@@ -234,7 +234,7 @@ export function ModalButton({
 
   const variantClasses = {
     primary:
-      "bg-purple-600 hover:bg-purple-700 active:bg-purple-800 text-white shadow-xs hover:shadow-md hover:shadow-purple-500/20",
+      "bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs hover:shadow-md hover:shadow-brand-500/20",
     secondary:
       "bg-[var(--surface-hover)] border border-[var(--surface-border)] text-[var(--text)] hover:bg-[var(--surface-border)] hover:text-[var(--text)]",
     danger:
@@ -340,10 +340,10 @@ export function ConfirmModal({
       buttonVariant: "danger" as const,
     },
     primary: {
-      color: "purple" as const,
+      color: "brand" as const,
       svg: (
         <svg
-          className="w-5 h-5 text-purple-600 dark:text-purple-400"
+          className="w-5 h-5 text-brand-600 dark:text-brand-400"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"

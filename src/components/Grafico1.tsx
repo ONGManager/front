@@ -108,6 +108,7 @@ export default function Grafico1({ ongId }: Grafico1Props) {
       {
         name: "Saldo mensal",
         type: "column",
+        color: "#0F766E",
         data: seriesData.length ? seriesData : [0, 0, 0, 0, 0, 0],
         dataLabels: {
           enabled: true,

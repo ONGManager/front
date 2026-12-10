@@ -44,7 +44,7 @@ function ResetPasswordForm() {
               <Link href="/forgot-password" className="block w-full">
                 <Button
                   variant="contained"
-                  className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white"
+                  className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white"
                 >
                   Solicitar novo link
                 </Button>
@@ -180,7 +180,7 @@ function ResetPasswordForm() {
                 color="primary"
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-medium cursor-pointer shadow-md disabled:opacity-60"
+                className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-medium cursor-pointer shadow-md disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <span className="flex items-center justify-center gap-2">

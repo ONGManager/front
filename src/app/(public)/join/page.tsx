@@ -111,7 +111,7 @@ function JoinContent() {
           <Button
             variant="contained"
             onClick={() => router.push("/")}
-            className="w-full bg-purple-600! hover:bg-purple-700! text-white normal-case font-semibold py-2.5 rounded-lg"
+            className="w-full bg-brand-600! hover:bg-brand-700! text-white normal-case font-semibold py-2.5 rounded-lg"
           >
             Ir para a Página Inicial
           </Button>
@@ -124,7 +124,7 @@ function JoinContent() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg)] px-4 py-12">
       <div className="w-full max-w-lg bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl overflow-hidden">
         {/* Banner superior com gradiente */}
-        <div className="bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-700 px-8 py-8 text-white text-center relative">
+        <div className="bg-gradient-to-r from-brand-600 via-brand-700 to-brand-800 px-8 py-8 text-white text-center relative">
           <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-medium mb-3">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -134,7 +134,7 @@ function JoinContent() {
           <h1 className="text-2xl font-bold tracking-tight">
             Você foi convidado!
           </h1>
-          <p className="text-purple-100 text-xs sm:text-sm mt-1 max-w-sm mx-auto">
+          <p className="text-brand-100 text-xs sm:text-sm mt-1 max-w-sm mx-auto">
             Faça parte da equipe e colabore com causas que impactam o mundo.
           </p>
         </div>
@@ -142,7 +142,7 @@ function JoinContent() {
         {/* Detalhes da organização e Ações */}
         <div className="p-8 space-y-6">
           <div className="bg-[var(--surface-hover)] border border-[var(--surface-border)] rounded-xl p-5 text-center">
-            <div className="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-lg mx-auto mb-3 flex items-center justify-center border border-purple-200 dark:border-purple-800">
+            <div className="w-12 h-12 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold text-lg mx-auto mb-3 flex items-center justify-center border border-brand-200 dark:border-brand-800">
               {inviteData.ong.name
                 .split(" ")
                 .map((n) => n[0])
@@ -163,7 +163,7 @@ function JoinContent() {
               </p>
             )}
             <div className="mt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-100/60 dark:bg-purple-950/50 px-2.5 py-1 rounded-md border border-purple-200 dark:border-purple-800">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400 bg-brand-100/60 dark:bg-brand-950/50 px-2.5 py-1 rounded-md border border-brand-200 dark:border-brand-800">
                 Função: Voluntário
               </span>
             </div>
@@ -178,7 +178,7 @@ function JoinContent() {
                 variant="contained"
                 onClick={handleAcceptInvite}
                 disabled={accepting}
-                className="w-full bg-purple-600! hover:bg-purple-700! text-white normal-case font-semibold py-3 rounded-lg shadow-md transition-all text-sm"
+                className="w-full bg-brand-600! hover:bg-brand-700! text-white normal-case font-semibold py-3 rounded-lg shadow-md transition-all text-sm"
               >
                 {accepting ? (
                   <div className="flex items-center justify-center gap-2">
@@ -199,14 +199,14 @@ function JoinContent() {
                 <Button
                   variant="contained"
                   onClick={() => router.push(`/?redirect=${encodeURIComponent(`/join?token=${token}`)}`)}
-                  className="flex-1 bg-purple-600! hover:bg-purple-700! text-white normal-case font-semibold py-2.5 rounded-lg"
+                  className="flex-1 bg-brand-600! hover:bg-brand-700! text-white normal-case font-semibold py-2.5 rounded-lg"
                 >
                   Fazer Login
                 </Button>
                 <Button
                   variant="outlined"
                   onClick={() => router.push(`/register?redirect=${encodeURIComponent(`/join?token=${token}`)}`)}
-                  className="flex-1 border-purple-600! text-purple-600! hover:bg-purple-50! dark:hover:bg-purple-950/30! normal-case font-semibold py-2.5 rounded-lg"
+                  className="flex-1 border-brand-600! text-brand-600! hover:bg-brand-50! dark:hover:bg-brand-950/30! normal-case font-semibold py-2.5 rounded-lg"
                 >
                   Criar Conta
                 </Button>

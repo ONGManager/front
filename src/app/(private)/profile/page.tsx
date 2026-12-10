@@ -198,7 +198,7 @@ export default function Profile() {
             className={`px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors ${
               saving
                 ? "bg-[var(--accent-muted)] cursor-not-allowed"
-                : "bg-purple-600 hover:bg-purple-700 cursor-pointer"
+                : "bg-brand-600 hover:bg-brand-700 cursor-pointer"
             }`}
           >
             {saving ? "Salvando..." : "Salvar Alterações"}
@@ -220,7 +220,7 @@ export default function Profile() {
           </div>
 
           <div className="flex flex-col md:flex-row gap-6">
-            <div className="hidden md:flex bg-[var(--bg)] border-2 border-[var(--surface-border)] rounded-xl w-36 h-36 shrink-0 items-center justify-center text-purple-600 font-bold text-3xl">
+            <div className="hidden md:flex bg-[var(--bg)] border-2 border-[var(--surface-border)] rounded-xl w-36 h-36 shrink-0 items-center justify-center text-brand-600 font-bold text-3xl">
               {formData.name
                 ? formData.name
                     .split(" ")

@@ -117,7 +117,7 @@ export default function OngSelector() {
         <div className="flex flex-col items-center justify-center mt-4 mb-4 mx-auto w-full min-h-[200px] bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl p-6 md:p-8">
           {ongs.length === 0 ? (
             <div className="text-center w-full">
-              <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-600 mx-auto flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-full bg-brand-100 text-brand-600 mx-auto flex items-center justify-center mb-3">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
@@ -129,7 +129,7 @@ export default function OngSelector() {
               <Button
                 variant="contained"
                 onClick={() => setIsModalOpen(true)}
-                className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold cursor-pointer shadow-lg shadow-purple-600/30"
+                className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer shadow-lg shadow-brand-600/30"
               >
                 + Criar minha organização
               </Button>
@@ -148,7 +148,7 @@ export default function OngSelector() {
                 <select
                   value={selectedOng}
                   onChange={(e) => setSelectedOng(e.target.value)}
-                  className="w-full h-11 bg-[var(--input)] border-2 border-[var(--input-border)] text-[var(--text)] rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent hover:border-purple-300 mb-5 cursor-pointer text-sm font-medium transition"
+                  className="w-full h-11 bg-[var(--input)] border-2 border-[var(--input-border)] text-[var(--text)] rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent hover:border-brand-300 mb-5 cursor-pointer text-sm font-medium transition"
                 >
                   <option value="">-- Selecione uma organização --</option>
                   {ongs.map((ong) => (
@@ -164,7 +164,7 @@ export default function OngSelector() {
                   variant="contained"
                   onClick={handleEnter}
                   disabled={!selectedOng}
-                  className="w-full h-11 bg-purple-600! hover:bg-purple-700! text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition"
+                  className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition"
                 >
                   Acessar Painel
                 </Button>
@@ -172,7 +172,7 @@ export default function OngSelector() {
                 <Button
                   variant="outlined"
                   onClick={() => setIsModalOpen(true)}
-                  className="w-full h-10 border-dashed border-2 border-purple-400! text-purple-700! hover:bg-purple-50! dark:hover:bg-purple-950/30 font-semibold cursor-pointer text-sm transition"
+                  className="w-full h-10 border-dashed border-2 border-brand-400! text-brand-700! hover:bg-brand-50! dark:hover:bg-brand-950/30 font-semibold cursor-pointer text-sm transition"
                 >
                   + Cadastrar Nova Organização
                 </Button>
@@ -193,7 +193,7 @@ export default function OngSelector() {
           <ModalHeader
             title="Criar Nova Organização"
             subtitle="Cadastre uma nova organização sob sua administração."
-            iconVariant="purple"
+            iconVariant="brand"
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -219,7 +219,7 @@ export default function OngSelector() {
                 placeholder="Ex: Associação Esperança Viva"
                 value={nomeOng}
                 onChange={(e) => setNomeOng(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-2xs"
+                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all shadow-2xs"
               />
             </div>
 
@@ -233,7 +233,7 @@ export default function OngSelector() {
                 value={cnpj}
                 onChange={handleCnpjChange}
                 maxLength={18}
-                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all font-mono shadow-2xs"
+                className="w-full h-11 px-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all font-mono shadow-2xs"
               />
             </div>
 
@@ -246,7 +246,7 @@ export default function OngSelector() {
                 placeholder="Breve descrição dos objetivos da organização..."
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
-                className="w-full p-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all resize-none shadow-2xs"
+                className="w-full p-3.5 rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all resize-none shadow-2xs"
               />
             </div>
           </ModalBody>
