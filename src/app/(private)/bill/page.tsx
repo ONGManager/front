@@ -8,13 +8,11 @@ import {
   type FinancialSummary,
 } from "@/src/services/financialService";
 import {
-  Button,
   TextField,
   Select,
   MenuItem,
   FormControl,
   InputLabel,
-  CircularProgress,
 } from "@mui/material";
 import {
   Modal,
@@ -25,6 +23,8 @@ import {
   ConfirmModal,
 } from "@/src/components/Modal";
 import { getOngApi } from "@/src/services/ongService";
+import PageHeader from "@/src/components/PageHeader";
+import { IconArrowDownLeft, IconArrowUpRight, IconEdit, IconFileDown, IconPlus, IconTrash } from "@/src/components/icons";
 import { toast } from "sonner";
 
 // Data no fuso local (YYYY-MM-DD) para inputs type="date"; toISOString usaria UTC e pularia de dia à noite
@@ -278,20 +278,6 @@ export default function Bill() {
     }).format(value);
   };
 
-  const formatDate = (date: string) => {
-    return new Intl.DateTimeFormat("pt-BR").format(new Date(date));
-  };
-
-  const getStatusColor = (status: string) => {
-    return status === "confirmado"
-      ? "bg-green-100 text-green-800"
-      : "bg-yellow-100 text-yellow-800";
-  };
-
-  const getTypeColor = (type: string) => {
-    return type === "receita" ? "text-green-600" : "text-red-600";
-  };
-
   const isEditMode = modalMode === "edit";
 
   const handleModalClose = (_event?: unknown, reason?: string) => {
@@ -339,252 +325,195 @@ export default function Bill() {
     }
   };
 
+  const typeChips: { value: typeof filterType; label: string }[] = [
+    { value: "all", label: "Todos" },
+    { value: "receita", label: "Receitas" },
+    { value: "despesa", label: "Despesas" },
+  ];
+  const statusChips: { value: typeof filterStatus; label: string }[] = [
+    { value: "all", label: "Todos" },
+    { value: "confirmado", label: "Confirmados" },
+    { value: "pendente", label: "Pendentes" },
+  ];
+  const chip = (active: boolean) =>
+    `h-9 px-3.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${
+      active
+        ? "bg-brand-900 text-white border-brand-900 dark:bg-brand-400 dark:text-brand-950 dark:border-brand-400"
+        : "bg-[var(--card)] text-[var(--text)] border-[var(--card-border)] hover:bg-[var(--surface-hover)]"
+    }`;
+  const hoje = new Date();
+  const mesAtual = hoje.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
   return (
-    <div className="">
-      <h1 className="text-2xl font-bold text-[var(--text)]">Financeiro</h1>
-      <p className="mt-1 text-sm text-[var(--muted)]">
-        Gerencie receitas, despesas, acompanhe o saldo em tempo real e exporte relatórios.
-      </p>
-
-      {/* Cards de Resumo */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-        <div className="bg-[var(--card)] border-2 border-[var(--surface-border)] rounded-3xl p-6 text-center shadow-sm">
-          <span className="uppercase text-xs font-semibold tracking-wider text-[var(--muted)] block mb-2">
-            Total de receitas
-          </span>
-          <p className="text-3xl font-bold text-green-600">
-            {summary ? formatCurrency(summary.totalReceitas) : "R$ 0,00"}
-          </p>
-          <p className="text-xs text-[var(--muted)] mt-2">
-            {summary?.receitaCount || 0} lançamentos confirmados
-          </p>
-        </div>
-        <div className="bg-[var(--card)] border-2 border-[var(--surface-border)] rounded-3xl p-6 text-center shadow-sm">
-          <span className="uppercase text-xs font-semibold tracking-wider text-[var(--muted)] block mb-2">
-            Total de despesas
-          </span>
-          <p className="text-3xl font-bold text-red-600">
-            {summary ? formatCurrency(summary.totalDespesas) : "R$ 0,00"}
-          </p>
-          <p className="text-xs text-[var(--muted)] mt-2">
-            {summary?.despesaCount || 0} lançamentos confirmados
-          </p>
-        </div>
-        <div className="bg-[var(--card)] border-2 border-[var(--surface-border)] rounded-3xl p-6 text-center shadow-sm sm:col-span-2 lg:col-span-1">
-          <span className="uppercase text-xs font-semibold tracking-wider text-[var(--muted)] block mb-2">
-            Saldo
-          </span>
-          <p
-            className={`text-3xl font-bold ${summary && summary.balance < 0 ? "text-red-600" : "text-green-600"}`}
-          >
-            {summary ? formatCurrency(summary.balance) : "R$ 0,00"}
-          </p>
-          <p className="text-xs text-[var(--muted)] mt-2">Receitas menos despesas</p>
-        </div>
-      </div>
-
-      {/* Filtros */}
-      <div className="mt-6 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-        <div className="flex flex-wrap gap-4 items-center">
-          <div className="flex items-center">
-            <label className="text-sm text-[var(--muted)] font-medium">Tipo:</label>
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
-              className="ml-2 px-3 py-1.5 bg-[var(--card)] border border-[var(--surface-border)] rounded text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] cursor-pointer"
-            >
-              <option value="all">Todos</option>
-              <option value="receita">Receita</option>
-              <option value="despesa">Despesa</option>
-            </select>
-          </div>
-          <div className="flex items-center">
-            <label className="text-sm text-[var(--muted)] font-medium">Status:</label>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="ml-2 px-3 py-1.5 bg-[var(--card)] border border-[var(--surface-border)] rounded text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] cursor-pointer"
-            >
-              <option value="all">Todos</option>
-              <option value="pendente">Pendente</option>
-              <option value="confirmado">Confirmado</option>
-            </select>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="outlined"
-            onClick={() => handleExport("csv")}
-            disabled={exportingFormat !== null}
-            className="border-[var(--surface-border)]! text-[var(--text)]! hover:bg-[var(--surface-hover)]! normal-case font-medium text-xs sm:text-sm py-1.5 px-3"
-            startIcon={
-              exportingFormat === "csv" ? (
-                <CircularProgress size={16} sx={{ color: "var(--text)" }} />
-              ) : (
-                <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              )
-            }
-          >
-            {exportingFormat === "csv" ? "Exportando CSV..." : "Exportar CSV"}
-          </Button>
-
-          <Button
-            variant="outlined"
-            onClick={() => handleExport("pdf")}
-            disabled={exportingFormat !== null}
-            className="border-[var(--surface-border)]! text-[var(--text)]! hover:bg-[var(--surface-hover)]! normal-case font-medium text-xs sm:text-sm py-1.5 px-3"
-            startIcon={
-              exportingFormat === "pdf" ? (
-                <CircularProgress size={16} sx={{ color: "var(--text)" }} />
-              ) : (
-                <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-              )
-            }
-          >
-            {exportingFormat === "pdf" ? "Exportando PDF..." : "Exportar PDF"}
-          </Button>
-
-          {canManage && (
-            <Button
-              variant="contained"
-              onClick={openCreateModal}
-              className="bg-brand-600! hover:bg-brand-700! text-white cursor-pointer normal-case font-medium text-xs sm:text-sm py-1.5 px-4"
-              startIcon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              }
-            >
-              Adicionar Conta
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Grid de Contas */}
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-[var(--surface)] border-b-2 border-[var(--surface-border)]">
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Descrição
-              </th>
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Categoria
-              </th>
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Tipo
-              </th>
-              <th className="px-4 py-3 text-right text-[var(--text)] font-semibold">
-                Valor
-              </th>
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Data
-              </th>
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Status
-              </th>
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Notas
-              </th>
-              <th className="px-4 py-3 text-left text-[var(--text)] font-semibold">
-                Ações
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="px-4 py-8 text-center text-[var(--muted)]"
-                >
-                  Carregando...
-                </td>
-              </tr>
-            ) : financials.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="px-4 py-8 text-center text-[var(--muted)]"
-                >
-                  Nenhuma conta encontrada
-                </td>
-              </tr>
-            ) : (
-              financials.map((financial) => (
-                <tr
-                  key={financial.id}
-                  className="border-b border-[var(--surface-border)] hover:bg-[var(--surface)] transition-colors"
-                >
-                  <td className="px-4 py-3 text-[var(--text)]">
-                    {financial.description}
-                  </td>
-                  <td className="px-4 py-3 text-[var(--text)]">
-                    <span className="px-2 py-1 bg-[var(--surface)] rounded text-xs">
-                      {financial.category}
-                    </span>
-                  </td>
-                  <td
-                    className={`px-4 py-3 font-semibold ${getTypeColor(financial.type)}`}
-                  >
-                    {financial.type === "receita" ? "+ Receita" : "- Despesa"}
-                  </td>
-                  <td
-                    className={`px-4 py-3 text-right font-semibold ${getTypeColor(financial.type)}`}
-                  >
-                    {formatCurrency(Number(financial.amount))}
-                  </td>
-                  <td className="px-4 py-3 text-[var(--text)]">
-                    {formatDate(financial.date)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-semibold ${getStatusColor(financial.status)}`}
-                    >
-                      {financial.status === "confirmado"
-                        ? "Confirmado"
-                        : "Pendente"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--text)] text-sm max-w-xs truncate">
-                    {financial.notes || "-"}
-                  </td>
-                  <td className="px-4 py-3">
-                    {canManage ? (
-                      <div className="flex gap-2">
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={() => openEditModal(financial)}
-                          className="bg-brand-600! hover:bg-brand-700! text-white!"
-                        >
-                          Editar
-                        </Button>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color="error"
-                          onClick={() => openDeleteDialog(financial)}
-                          className="bg-red-500! hover:bg-red-700! text-white!"
-                        >
-                          Excluir
-                        </Button>
-                      </div>
-                    ) : (
-                      <span className="text-[var(--muted)]">-</span>
-                    )}
-                  </td>
-                </tr>
-              ))
+    <div>
+      <PageHeader
+        title="Financeiro"
+        subtitle={mesAtual.charAt(0).toUpperCase() + mesAtual.slice(1)}
+        actions={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => handleExport("csv")} disabled={exportingFormat !== null}>
+              <IconFileDown className="w-[18px] h-[18px] text-brand-600 dark:text-brand-400" />
+              {exportingFormat === "csv" ? "Exportando..." : "Planilha CSV"}
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => handleExport("pdf")} disabled={exportingFormat !== null}>
+              <IconFileDown className="w-[18px] h-[18px] text-coral-600" />
+              {exportingFormat === "pdf" ? "Exportando..." : "Relatório PDF"}
+            </button>
+            {canManage && (
+              <button type="button" className="btn-primary" onClick={openCreateModal}>
+                <IconPlus className="w-[18px] h-[18px]" />
+                Novo lançamento
+              </button>
             )}
-          </tbody>
-        </table>
-      </div>
+          </>
+        }
+      />
+
+      {/* Resumo */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <article className="rounded-[18px] bg-brand-900 dark:bg-brand-950 dark:border dark:border-brand-800 text-white px-6 py-6 flex flex-col gap-2">
+          <span className="text-sm font-semibold text-brand-200">Saldo atual</span>
+          <span className={`text-[32px] leading-none font-extrabold tracking-tight tabular-nums ${summary && summary.balance < 0 ? "text-coral-300" : ""}`}>
+            {summary ? formatCurrency(summary.balance) : "R$ 0,00"}
+          </span>
+          <span className="text-[13px] text-brand-200">Receitas menos despesas confirmadas</span>
+        </article>
+        <article className="card px-6 py-6 flex flex-col gap-3">
+          <span className="flex items-center gap-2.5 text-sm font-semibold text-[var(--muted)]">
+            <span className="w-8 h-8 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-300 flex items-center justify-center">
+              <IconArrowUpRight className="w-4 h-4" />
+            </span>
+            Receitas
+          </span>
+          <span className="text-[28px] leading-none font-extrabold tracking-tight tabular-nums text-brand-700 dark:text-brand-400">
+            {summary ? formatCurrency(summary.totalReceitas) : "R$ 0,00"}
+          </span>
+          <span className="text-[13px] text-[var(--muted)]">{summary?.receitaCount || 0} lançamentos confirmados</span>
+        </article>
+        <article className="card px-6 py-6 flex flex-col gap-3">
+          <span className="flex items-center gap-2.5 text-sm font-semibold text-[var(--muted)]">
+            <span className="w-8 h-8 rounded-lg bg-coral-50 text-coral-700 dark:bg-coral-950 dark:text-coral-300 flex items-center justify-center">
+              <IconArrowDownLeft className="w-4 h-4" />
+            </span>
+            Despesas
+          </span>
+          <span className="text-[28px] leading-none font-extrabold tracking-tight tabular-nums text-coral-700 dark:text-coral-400">
+            {summary ? formatCurrency(summary.totalDespesas) : "R$ 0,00"}
+          </span>
+          <span className="text-[13px] text-[var(--muted)]">{summary?.despesaCount || 0} lançamentos confirmados</span>
+        </article>
+      </section>
+
+      {/* Lançamentos */}
+      <section className="card mt-5 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[var(--card-border)]">
+          <h2 className="text-[17px] font-bold text-[var(--text)]">Lançamentos</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex gap-1.5" role="group" aria-label="Filtrar por tipo">
+              {typeChips.map((c) => (
+                <button key={c.value} type="button" className={chip(filterType === c.value)} onClick={() => setFilterType(c.value)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <span className="w-px h-6 bg-[var(--card-border)] mx-1" aria-hidden="true" />
+            <div className="flex gap-1.5" role="group" aria-label="Filtrar por status">
+              {statusChips.map((c) => (
+                <button key={c.value} type="button" className={chip(filterStatus === c.value)} onClick={() => setFilterStatus(c.value)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse min-w-[760px]">
+            <thead>
+              <tr className="bg-[var(--table-head)] text-left text-xs font-bold uppercase tracking-[0.06em] text-[var(--muted)]">
+                <th className="px-6 py-3">Descrição</th>
+                <th className="px-4 py-3">Categoria</th>
+                <th className="px-4 py-3">Data</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Valor</th>
+                {canManage && <th className="px-6 py-3 w-[96px]"><span className="sr-only">Ações</span></th>}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-[var(--muted)]">Carregando...</td>
+                </tr>
+              ) : financials.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-[var(--muted)]">Nenhum lançamento encontrado.</td>
+                </tr>
+              ) : (
+                financials.map((financial) => {
+                  const receita = financial.type === "receita";
+                  return (
+                    <tr key={financial.id} className="group border-t border-[var(--card-border)] hover:bg-[var(--surface-hover)] transition-colors">
+                      <td className="px-6 py-3.5">
+                        <span className="block text-[15px] font-semibold text-[var(--text)]">{financial.description}</span>
+                        {financial.notes && (
+                          <span className="block text-[13px] text-[var(--muted)] truncate max-w-[360px]">{financial.notes}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-[15px] text-[var(--muted)] capitalize">{financial.category}</td>
+                      <td className="px-4 py-3.5 text-[15px] text-[var(--muted)] whitespace-nowrap">
+                        {new Date(financial.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`text-xs font-bold px-2.5 py-1 rounded-full ${
+                            financial.status === "confirmado"
+                              ? "bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-200"
+                              : "bg-[var(--surface-hover)] text-[var(--muted)]"
+                          }`}
+                        >
+                          {financial.status === "confirmado" ? (receita ? "Recebido" : "Pago") : "Pendente"}
+                        </span>
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 text-right text-[15px] font-bold tabular-nums whitespace-nowrap ${
+                          receita ? "text-brand-700 dark:text-brand-400" : "text-coral-700 dark:text-coral-400"
+                        }`}
+                      >
+                        {receita ? "+ " : "− "}
+                        {formatCurrency(Number(financial.amount))}
+                      </td>
+                      {canManage && (
+                        <td className="px-6 py-3.5">
+                          <div className="flex justify-end gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(financial)}
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--accent)] cursor-pointer"
+                              aria-label={`Editar ${financial.description}`}
+                              title="Editar"
+                            >
+                              <IconEdit className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openDeleteDialog(financial)}
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted)] hover:bg-red-500/10 hover:text-red-600 cursor-pointer"
+                              aria-label={`Excluir ${financial.description}`}
+                              title="Excluir"
+                            >
+                              <IconTrash className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Modal de adicionar conta */}
       <Modal
