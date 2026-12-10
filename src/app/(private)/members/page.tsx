@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Spinner } from "@/src/components/form";
+import { Spinner, Segmented } from "@/src/components/form";
 import PasswordInput from "@/src/components/PasswordInput";
 import PageHeader from "@/src/components/PageHeader";
 import { IconPlus } from "@/src/components/icons";
@@ -22,14 +22,27 @@ import {
   updateMemberRoleApi,
   inactivateMemberApi,
   generateInviteApi,
+  getRolePermissionsApi,
+  updateRolePermissionsApi,
+  type RolePermissionsMap,
 } from "@/src/services/ongService";
+import {
+  accessFrom,
+  roleLabel,
+  ROLE_DESCRIPTIONS,
+  ROLE_DOT,
+  DEFAULT_PERMISSIONS,
+  type ConfigurableRole,
+  type OrgRole,
+  type RolePermissions,
+} from "@/src/lib/access";
 import { getMeApi } from "@/src/services/authService";
 import { validarSenhaForte } from "@/schema";
 
 interface Member {
   id: string;
   userId: string;
-  role: "admin" | "finance_manager" | "member" | string;
+  role: OrgRole;
   user: { id: string; name: string; email: string };
 }
 
@@ -38,8 +51,17 @@ export default function MembersPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [ongId, setOngId] = useState<string>("");
   const [currentUserId, setCurrentUserId] = useState<string>("");
-  const [userRole, setUserRole] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<"equipe" | "permissoes">("equipe");
+
+  // Permissões por cargo (rascunho editável e o que está salvo)
+  const [savedPerms, setSavedPerms] = useState<RolePermissionsMap | null>(null);
+  const [draftPerms, setDraftPerms] = useState<RolePermissionsMap | null>(null);
+  const [savingPerms, setSavingPerms] = useState<ConfigurableRole | null>(null);
+
+  // Modal de cargo
+  const [roleMember, setRoleMember] = useState<Member | null>(null);
+  const [roleChoice, setRoleChoice] = useState<OrgRole>("member");
 
   // Modal Novo Voluntário
   const [modalOpen, setModalOpen] = useState(false);
@@ -77,22 +99,28 @@ export default function MembersPage() {
 
   const loadData = async (targetOngId: string) => {
     try {
-      const [membersData, ongData, meData] = await Promise.all([
+      const ongData = await getOngApi(targetOngId);
+
+      // Só gestor (ou admin do sistema) gerencia a equipe
+      if (!accessFrom(ongData).isManager) {
+        toast.error("Acesso restrito aos gestores da organização");
+        router.push("/dashboard");
+        return;
+      }
+
+      const [membersData, meData, perms] = await Promise.all([
         getOngMembersApi(targetOngId),
-        getOngApi(targetOngId),
         getMeApi(),
+        getRolePermissionsApi(targetOngId).catch(() => null),
       ]);
 
       setMembers(membersData);
-      setUserRole(ongData.userRole);
       if (meData?.id) {
         setCurrentUserId(meData.id);
       }
-
-      // Se não for admin, redireciona
-      if (ongData.userRole !== "admin") {
-        toast.error("Acesso restrito a administradores da organização");
-        router.push("/dashboard");
+      if (perms) {
+        setSavedPerms(perms);
+        setDraftPerms(perms);
       }
     } catch (err) {
       toast.error("Erro ao carregar dados dos membros");
@@ -162,16 +190,22 @@ export default function MembersPage() {
   };
 
   // Alterar Cargo / Função
-  const handleRoleChange = async (
-    member: Member,
-    newRole: "admin" | "finance_manager" | "member",
-  ) => {
-    if (member.role === newRole) return;
+  const openRoleModal = (member: Member) => {
+    setRoleMember(member);
+    setRoleChoice(member.role);
+  };
+
+  const handleRoleChange = async (member: Member, newRole: OrgRole) => {
+    if (member.role === newRole) {
+      setRoleMember(null);
+      return;
+    }
 
     setUpdatingRoleId(member.id);
     try {
       await updateMemberRoleApi(ongId, member.id, newRole);
-      toast.success(`Cargo de ${member.user.name} atualizado com sucesso!`);
+      toast.success(`${member.user.name} agora é ${roleLabel(newRole).toLowerCase()}`);
+      setRoleMember(null);
       // Atualiza localmente
       setMembers((prev) =>
         prev.map((m) => (m.id === member.id ? { ...m, role: newRole } : m)),
@@ -220,27 +254,38 @@ export default function MembersPage() {
       m.user.email.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  const getRoleLabel = (role: string) => {
+  const getRoleBadgeStyle = (role: string) => {
     switch (role) {
-      case "admin":
-        return "Administrador";
+      case "gestor":
+        return "bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300 border-brand-200 dark:border-brand-800";
       case "finance_manager":
-        return "Gestor Financeiro";
-      case "member":
+        return "bg-coral-50 text-coral-700 dark:bg-coral-950/50 dark:text-coral-300 border-coral-200 dark:border-coral-900";
       default:
-        return "Voluntário";
+        return "bg-[var(--table-head)] text-[var(--text)] border-[var(--card-border)]";
     }
   };
 
-  const getRoleBadgeStyle = (role: string) => {
-    switch (role) {
-      case "admin":
-        return "bg-brand-100 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300 border-brand-300 dark:border-brand-800";
-      case "finance_manager":
-        return "bg-coral-50 text-coral-700 dark:bg-coral-950/50 dark:text-coral-300 border-coral-200 dark:border-coral-900";
-      case "member":
-      default:
-        return "bg-[var(--table-head)] text-[var(--text)] border-[var(--card-border)]";
+  const gestores = members.filter((m) => m.role === "gestor").length;
+
+  // Permissões
+  const setPerm = <K extends keyof RolePermissions>(role: ConfigurableRole, key: K, value: RolePermissions[K]) =>
+    setDraftPerms((prev) => (prev ? { ...prev, [role]: { ...prev[role], [key]: value } } : prev));
+
+  const isDirty = (role: ConfigurableRole) =>
+    !!draftPerms && !!savedPerms && JSON.stringify(draftPerms[role]) !== JSON.stringify(savedPerms[role]);
+
+  const savePerms = async (role: ConfigurableRole) => {
+    if (!draftPerms) return;
+    setSavingPerms(role);
+    try {
+      const updated = await updateRolePermissionsApi(ongId, role, draftPerms[role]);
+      setSavedPerms(updated);
+      setDraftPerms((prev) => (prev ? { ...prev, [role]: updated[role] } : updated));
+      toast.success(`Permissões de ${roleLabel(role).toLowerCase()} salvas`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao salvar permissões");
+    } finally {
+      setSavingPerms(null);
     }
   };
 
@@ -257,7 +302,7 @@ export default function MembersPage() {
     <div className="max-w-6xl">
       <PageHeader
         title="Membros"
-        subtitle="Gerencie permissões, altere cargos e convide voluntários para a organização."
+        subtitle="Convide voluntários, defina cargos e o que cada cargo pode ver e fazer."
         actions={
           <>
             <button type="button" onClick={handleOpenInviteModal} className="btn-secondary">
@@ -274,7 +319,32 @@ export default function MembersPage() {
         }
       />
 
+      <div className="mb-4">
+        <Segmented
+          aria-label="Seções"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "equipe", label: `Equipe (${members.length})`, tone: "neutral" },
+            { value: "permissoes", label: "Permissões dos cargos", tone: "neutral" },
+          ]}
+        />
+      </div>
+
+      {tab === "permissoes" && (
+        <PermissionsPanel
+          draft={draftPerms}
+          isDirty={isDirty}
+          saving={savingPerms}
+          onChange={setPerm}
+          onSave={savePerms}
+          onReset={(role) => setDraftPerms((prev) => (prev ? { ...prev, [role]: DEFAULT_PERMISSIONS[role] } : prev))}
+          onDiscard={(role) => setDraftPerms((prev) => (prev && savedPerms ? { ...prev, [role]: savedPerms[role] } : prev))}
+        />
+      )}
+
       {/* Tabela de Membros */}
+      {tab === "equipe" && (
       <div className="card overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-[var(--card-border)]">
           <div>
@@ -352,30 +422,18 @@ export default function MembersPage() {
                             <span>Atualizando...</span>
                           </div>
                         ) : (
-                          <div className="relative">
-                            <select
-                              value={member.role}
-                              onChange={(e) =>
-                                handleRoleChange(
-                                  member,
-                                  e.target.value as "admin" | "finance_manager" | "member",
-                                )
-                              }
-                              disabled={isUpdatingThisRole}
-                              className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border appearance-none pr-7 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all ${getRoleBadgeStyle(
-                                member.role,
-                              )}`}
-                            >
-                              <option value="admin">Administrador</option>
-                              <option value="finance_manager">Gestor Financeiro</option>
-                              <option value="member">Voluntário</option>
-                            </select>
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-[var(--muted)]">
-                              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                              </svg>
-                            </div>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openRoleModal(member)}
+                            title="Alterar cargo"
+                            className={`inline-flex items-center gap-2 h-8 pl-2.5 pr-2 rounded-full border text-xs font-semibold cursor-pointer transition-all hover:shadow-[0_0_0_3px_rgba(15,118,110,0.12)] ${getRoleBadgeStyle(member.role)}`}
+                          >
+                            <span className={`w-2 h-2 rounded-full ${ROLE_DOT[member.role] ?? "bg-slate-400"}`} aria-hidden="true" />
+                            {roleLabel(member.role)}
+                            <svg className="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </button>
                         )}
                       </div>
                     </td>
@@ -426,6 +484,102 @@ export default function MembersPage() {
           </div>
         )}
       </div>
+      )}
+
+      {/* MODAL: Alterar cargo */}
+      <Modal open={!!roleMember} onClose={() => !updatingRoleId && setRoleMember(null)} maxWidth="sm" preventClose={!!updatingRoleId}>
+        <ModalHeader
+          title="Alterar cargo"
+          subtitle={roleMember ? `Escolha o cargo de ${roleMember.user.name} nesta organização.` : undefined}
+          iconVariant="brand"
+          icon={
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          }
+          onClose={() => setRoleMember(null)}
+          closeDisabled={!!updatingRoleId}
+        />
+        <ModalBody className="flex flex-col gap-2.5">
+          <div role="radiogroup" aria-label="Cargo" className="flex flex-col gap-2.5">
+            {(["gestor", "finance_manager", "member"] as OrgRole[]).map((r) => {
+              const sel = roleChoice === r;
+              const current = roleMember?.role === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  role="radio"
+                  aria-checked={sel}
+                  onClick={() => setRoleChoice(r)}
+                  className={`flex items-start gap-3.5 text-left p-4 rounded-[14px] border-2 transition-all cursor-pointer ${
+                    sel
+                      ? "border-brand-500 bg-brand-50/70 dark:bg-brand-950/40 shadow-[0_0_0_4px_rgba(15,118,110,0.1)]"
+                      : "border-[var(--card-border)] hover:border-[var(--input-hover)] hover:bg-[var(--surface-hover)]"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      sel ? "border-brand-600 bg-brand-600" : "border-[var(--input-border)]"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {sel && <span className="w-2 h-2 rounded-full bg-white" />}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="flex items-center gap-2 text-[15px] font-bold text-[var(--text)]">
+                      <span className={`w-2.5 h-2.5 rounded-full ${ROLE_DOT[r]}`} aria-hidden="true" />
+                      {roleLabel(r)}
+                      {current && (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--table-head)] text-[var(--muted)] border border-[var(--card-border)]">
+                          Atual
+                        </span>
+                      )}
+                    </span>
+                    <span className="block text-[13px] text-[var(--muted)] mt-1 leading-snug">{ROLE_DESCRIPTIONS[r]}</span>
+                    {r !== "gestor" && draftPerms && (
+                      <span className="flex flex-wrap gap-1.5 mt-2">
+                        {permissionSummary(savedPerms?.[r as ConfigurableRole] ?? draftPerms[r as ConfigurableRole]).map((t) => (
+                          <span key={t} className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--table-head)] text-[var(--muted)] border border-[var(--card-border)]">
+                            {t}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {roleMember?.role === "gestor" && roleChoice !== "gestor" && gestores <= 1 && (
+            <p className="text-[13px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl px-3.5 py-2.5">
+              A organização precisa de pelo menos um gestor. Promova outra pessoa antes de mudar este cargo.
+            </p>
+          )}
+          {roleMember?.userId === currentUserId && roleChoice !== "gestor" && roleMember?.role === "gestor" && gestores > 1 && (
+            <p className="text-[13px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl px-3.5 py-2.5">
+              Você vai deixar de ser gestor e perderá o acesso a esta tela.
+            </p>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <ModalButton variant="secondary" onClick={() => setRoleMember(null)} disabled={!!updatingRoleId}>
+            Cancelar
+          </ModalButton>
+          <ModalButton
+            variant="primary"
+            loading={!!updatingRoleId}
+            disabled={
+              !roleMember ||
+              roleChoice === roleMember.role ||
+              (roleMember.role === "gestor" && gestores <= 1)
+            }
+            onClick={() => roleMember && handleRoleChange(roleMember, roleChoice)}
+          >
+            Salvar cargo
+          </ModalButton>
+        </ModalFooter>
+      </Modal>
 
       {/* MODAL: Gerar e Compartilhar Link de Convite */}
       <Modal
@@ -497,7 +651,7 @@ export default function MembersPage() {
                 </p>
                 <ul className="list-disc pl-4 space-y-1">
                   <li>O convite concede a função inicial de <strong>Voluntário</strong>.</li>
-                  <li>Você poderá alterar o cargo do voluntário a qualquer momento nesta tela.</li>
+                  <li>Você pode alterar o cargo a qualquer momento nesta tela; o que cada cargo vê fica em <strong>Permissões dos cargos</strong>.</li>
                   <li>Se a pessoa já foi um membro inativado, aceitar o convite reativará o acesso dela.</li>
                 </ul>
               </div>
@@ -628,6 +782,181 @@ export default function MembersPage() {
           </ModalFooter>
         </form>
       </Modal>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Permissões dos cargos                                               */
+/* ------------------------------------------------------------------ */
+
+const LEVEL: Record<"none" | "view" | "manage", string> = {
+  none: "sem acesso",
+  view: "ver",
+  manage: "gerenciar",
+};
+
+/** Resumo curto das permissões (etiquetas no modal de cargo). */
+function permissionSummary(p: RolePermissions): string[] {
+  return [
+    p.tasksScope === "all" ? "Vê todas as tarefas" : "Vê só as próprias tarefas",
+    ...(p.tasksManage ? ["Gerencia tarefas"] : []),
+    `Financeiro: ${LEVEL[p.finance]}`,
+    `Eventos: ${LEVEL[p.events]}`,
+  ];
+}
+
+function PermRow({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-t border-[var(--card-border)] first:border-t-0">
+      <div className="min-w-0">
+        <p className="text-[14px] font-semibold text-[var(--text)]">{title}</p>
+        <p className="text-[13px] text-[var(--muted)] leading-snug">{description}</p>
+      </div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
+function PermissionsPanel({
+  draft,
+  isDirty,
+  saving,
+  onChange,
+  onSave,
+  onReset,
+  onDiscard,
+}: {
+  draft: RolePermissionsMap | null;
+  isDirty: (role: ConfigurableRole) => boolean;
+  saving: ConfigurableRole | null;
+  onChange: <K extends keyof RolePermissions>(role: ConfigurableRole, key: K, value: RolePermissions[K]) => void;
+  onSave: (role: ConfigurableRole) => void;
+  onReset: (role: ConfigurableRole) => void;
+  onDiscard: (role: ConfigurableRole) => void;
+}) {
+  if (!draft) {
+    return (
+      <div className="card p-10 flex flex-col items-center gap-3 text-[var(--muted)]">
+        <Spinner className="w-7 h-7 text-[var(--accent)]" />
+        <span className="text-sm">Carregando permissões...</span>
+      </div>
+    );
+  }
+
+  const access = [
+    { value: "none" as const, label: "Sem acesso", tone: "neutral" as const },
+    { value: "view" as const, label: "Ver" },
+    { value: "manage" as const, label: "Gerenciar" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Gestor: fixo */}
+      <section className="card px-6 py-5 flex items-start gap-4">
+        <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 flex items-center justify-center shrink-0">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </span>
+        <div className="min-w-0">
+          <h3 className="flex items-center gap-2 text-[16px] font-bold text-[var(--text)]">
+            <span className={`w-2.5 h-2.5 rounded-full ${ROLE_DOT.gestor}`} aria-hidden="true" />
+            {roleLabel("gestor")}
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
+              Acesso total
+            </span>
+          </h3>
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            {ROLE_DESCRIPTIONS.gestor} Não pode ser restringido. O administrador do sistema também tem acesso total.
+          </p>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {(["finance_manager", "member"] as ConfigurableRole[]).map((role) => {
+          const p = draft[role];
+          const dirty = isDirty(role);
+          return (
+            <section key={role} className={`card overflow-hidden flex flex-col transition-shadow ${dirty ? "ring-2 ring-brand-500/40" : ""}`}>
+              <header className="px-6 pt-5 pb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="flex items-center gap-2 text-[16px] font-bold text-[var(--text)]">
+                    <span className={`w-2.5 h-2.5 rounded-full ${ROLE_DOT[role]}`} aria-hidden="true" />
+                    {roleLabel(role)}
+                  </h3>
+                  <p className="text-[13px] text-[var(--muted)] mt-0.5">{ROLE_DESCRIPTIONS[role]}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onReset(role)}
+                  className="text-[12px] font-semibold text-[var(--muted)] hover:text-[var(--accent)] whitespace-nowrap cursor-pointer"
+                >
+                  Restaurar padrão
+                </button>
+              </header>
+
+              <div className="px-6 flex-1">
+                <PermRow title="Tarefas visíveis" description="No quadro e no dashboard.">
+                  <Segmented
+                    size="sm"
+                    aria-label="Tarefas visíveis"
+                    value={p.tasksScope}
+                    onChange={(v) => onChange(role, "tasksScope", v)}
+                    options={[
+                      { value: "own", label: "Só as próprias", tone: "neutral" },
+                      { value: "all", label: "Todas" },
+                    ]}
+                  />
+                </PermRow>
+                <PermRow title="Gerenciar tarefas" description="Criar, editar, excluir e concluir tarefas de qualquer pessoa.">
+                  <Segmented
+                    size="sm"
+                    aria-label="Gerenciar tarefas"
+                    value={p.tasksManage ? "yes" : "no"}
+                    onChange={(v) => onChange(role, "tasksManage", v === "yes")}
+                    options={[
+                      { value: "no", label: "Não", tone: "neutral" },
+                      { value: "yes", label: "Sim" },
+                    ]}
+                  />
+                </PermRow>
+                <PermRow title="Financeiro" description="Ver o caixa ou também lançar, editar e excluir.">
+                  <Segmented size="sm" aria-label="Financeiro" value={p.finance} onChange={(v) => onChange(role, "finance", v)} options={access} />
+                </PermRow>
+                <PermRow title="Eventos" description="Ver os eventos ou também criar e editar.">
+                  <Segmented size="sm" aria-label="Eventos" value={p.events} onChange={(v) => onChange(role, "events", v)} options={access} />
+                </PermRow>
+              </div>
+
+              <footer className="px-6 py-3.5 bg-[var(--table-head)] border-t border-[var(--card-border)] flex items-center justify-between gap-3">
+                <span className="text-[12px] text-[var(--muted)]">
+                  {dirty ? "Alterações não salvas" : "Tudo salvo"}
+                </span>
+                <span className="flex gap-2">
+                  {dirty && (
+                    <button type="button" onClick={() => onDiscard(role)} className="btn-secondary h-9! px-3.5! text-[13px]!" disabled={saving === role}>
+                      Descartar
+                    </button>
+                  )}
+                  <button type="button" onClick={() => onSave(role)} className="btn-primary h-9! px-4! text-[13px]!" disabled={!dirty || saving === role}>
+                    {saving === role ? <Spinner className="w-4 h-4" /> : null}
+                    Salvar
+                  </button>
+                </span>
+              </footer>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

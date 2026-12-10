@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Field, Select, Spinner } from "@/src/components/form";
+import { Field, Select, Spinner, DatePicker } from "@/src/components/form";
 import {
   Modal,
   ModalHeader,
@@ -11,6 +11,7 @@ import {
   ModalButton,
   ConfirmModal,
 } from "@/src/components/Modal";
+import { accessFrom, NO_ACCESS, roleLabel, ROLE_DOT, type OngAccess } from "@/src/lib/access";
 import { toast } from "sonner";
 import {
   getKanbanTasksApi,
@@ -65,7 +66,7 @@ export default function KanbanPage() {
   const [tasks, setTasks] = useState<KanbanTask[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [ongId, setOngId] = useState<string>("");
-  const [userRole, setUserRole] = useState<string>("");
+  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
@@ -103,7 +104,7 @@ export default function KanbanPage() {
         getOngMembersApi(ongId),
       ]);
       setTasks(tasksData);
-      setUserRole(ongData.userRole);
+      setAccess(accessFrom(ongData));
       setMembers(membersData);
     } catch (err) {
       toast.error("Erro ao carregar dados");
@@ -112,7 +113,8 @@ export default function KanbanPage() {
     }
   };
 
-  const isAdmin = userRole === "admin";
+  // Criar, editar, excluir e concluir tarefas: gestor ou cargo com permissão
+  const isAdmin = access.permissions.tasksManage;
 
   const isTaskOverdue = (task: KanbanTask) => {
     if (!task.deadline || task.status === "concluido") {
@@ -262,12 +264,12 @@ export default function KanbanPage() {
     // Voluntário não pode mover para concluído ou a_fazer
     if (!isAdmin) {
       if (status === "concluido") {
-        toast.error("Apenas admins podem marcar como concluído");
+        toast.error("Seu cargo não pode marcar tarefas como concluídas");
         setDraggedTask(null);
         return;
       }
       if (status === "a_fazer") {
-        toast.error("Voluntários não podem mover tarefas para A Fazer");
+        toast.error("Seu cargo não pode mover tarefas para A fazer");
         setDraggedTask(null);
         return;
       }
@@ -511,13 +513,7 @@ export default function KanbanPage() {
             </Field>
 
             <Field label="Prazo" optional htmlFor="task-deadline">
-              <input
-                id="task-deadline"
-                type="date"
-                className="input"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-              />
+              <DatePicker id="task-deadline" value={deadline} onChange={setDeadline} clearable placeholder="Sem prazo" />
             </Field>
           </div>
 
@@ -532,8 +528,8 @@ export default function KanbanPage() {
                 ...members.map((m) => ({
                   value: m.user.id,
                   label: m.user.name,
-                  description:
-                    m.role === "admin" ? "Administrador" : m.role === "finance_manager" ? "Gestor financeiro" : "Voluntário",
+                  description: roleLabel(m.role),
+                  dot: ROLE_DOT[m.role],
                 })),
               ]}
             />

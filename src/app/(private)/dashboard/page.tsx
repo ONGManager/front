@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { getOngApi, getDashboardStatsApi, DashboardStats } from "@/src/services/ongService";
 import { getMeApi } from "@/src/services/authService";
 import { financialService, type Financial } from "@/src/services/financialService";
+import { accessFrom, NO_ACCESS, type RolePermissions } from "@/src/lib/access";
 import { getKanbanTasksApi, type KanbanTask } from "@/src/services/kanbanService";
 import { getEventsApi, type EventItem } from "@/src/services/eventService";
 import PageHeader from "@/src/components/PageHeader";
@@ -19,6 +20,9 @@ interface OngInfo {
   id: string;
   name: string;
   userRole: string;
+  isSuperAdmin?: boolean;
+  isManager?: boolean;
+  permissions?: RolePermissions;
 }
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -239,32 +243,44 @@ export default function Dashboard() {
     series: [{ type: "pie", name: "Despesas", data: finance.fatias.map((f, i) => ({ name: f.nome, y: f.valor, color: fatiaCores[i] })) }],
   };
 
+  // O que o cargo vê (definido pelo gestor em Membros > Permissões)
+  const access = ong ? accessFrom(ong) : NO_ACCESS;
+  const showFinance = access.permissions.finance !== "none" && !!stats?.financial;
+  const showEvents = access.permissions.events !== "none";
+  const kpiCols = ["", "xl:grid-cols-1", "xl:grid-cols-2", "xl:grid-cols-3", "xl:grid-cols-4"][
+    2 + Number(showFinance) + Number(showEvents)
+  ];
+
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title={firstName ? `Olá, ${firstName}` : "Dashboard"}
         subtitle={`Resumo de ${ong?.name ?? "sua organização"} em ${MESES_LONGOS[hoje.getMonth()]} de ${hoje.getFullYear()}.`}
         actions={
-          <Link href="/kanban" className="btn-primary">
-            <IconPlus className="w-[18px] h-[18px]" />
-            Nova tarefa
-          </Link>
+          access.permissions.tasksManage ? (
+            <Link href="/kanban" className="btn-primary">
+              <IconPlus className="w-[18px] h-[18px]" />
+              Nova tarefa
+            </Link>
+          ) : undefined
         }
       />
 
       {/* Indicadores */}
-      <section aria-label="Indicadores" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Kpi
-          label="Saldo em caixa"
-          value={
-            <span className={(stats?.financial.balance ?? 0) < 0 ? "text-coral-700 dark:text-coral-400" : ""}>
-              {brl(stats?.financial.balance ?? 0, true)}
-            </span>
-          }
-          hint={`${stats?.financial.totalTransactions ?? 0} lançamentos`}
-          extra={<Sparkline values={finance.saldoAcumulado} color={c.primary} />}
-        />
-        <Kpi label="Membros ativos" value={stats?.totalMembers ?? 0} hint="Voluntários e administradores" />
+      <section aria-label="Indicadores" className={`grid grid-cols-1 sm:grid-cols-2 ${kpiCols} gap-4`}>
+        {showFinance && (
+          <Kpi
+            label="Saldo em caixa"
+            value={
+              <span className={(stats?.financial?.balance ?? 0) < 0 ? "text-coral-700 dark:text-coral-400" : ""}>
+                {brl(stats?.financial?.balance ?? 0, true)}
+              </span>
+            }
+            hint={`${stats?.financial?.totalTransactions ?? 0} lançamentos`}
+            extra={<Sparkline values={finance.saldoAcumulado} color={c.primary} />}
+          />
+        )}
+        <Kpi label="Membros ativos" value={stats?.totalMembers ?? 0} hint="Voluntários e gestores" />
         <Kpi
           label="Tarefas abertas"
           value={abertas}
@@ -277,10 +293,11 @@ export default function Dashboard() {
             ) : undefined
           }
         />
-        <Kpi label="Eventos ativos" value={stats?.activeEvents ?? 0} hint={`${totalInscritos} inscritos`} />
+        {showEvents && <Kpi label="Eventos ativos" value={stats?.activeEvents ?? 0} hint={`${totalInscritos} inscritos`} />}
       </section>
 
       {/* Gráficos financeiros */}
+      {showFinance && (
       <section className="grid grid-cols-1 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-4">
         <article className="card p-6 min-w-0">
           <div className="flex items-center justify-between gap-4 mb-2">
@@ -321,9 +338,10 @@ export default function Dashboard() {
           )}
         </article>
       </section>
+      )}
 
       {/* Tarefas e eventos */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section className={`grid grid-cols-1 ${showEvents ? "lg:grid-cols-2" : ""} gap-4`}>
         <article className="card p-6 min-w-0 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[17px] font-bold text-[var(--text)]">Tarefas por status</h2>
@@ -356,6 +374,7 @@ export default function Dashboard() {
           })()}
         </article>
 
+        {showEvents && (
         <article className="card p-6 min-w-0">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[17px] font-bold text-[var(--text)]">{eventosCard.titulo}</h2>
@@ -387,6 +406,7 @@ export default function Dashboard() {
             <p className="text-sm text-[var(--muted)]">Nenhum evento ativo no momento.</p>
           )}
         </article>
+        )}
       </section>
     </div>
   );

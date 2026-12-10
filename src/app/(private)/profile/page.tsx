@@ -8,6 +8,7 @@ import LoadingScreen from "@/src/components/LoadingScreen";
 import PageHeader from "@/src/components/PageHeader";
 import PasswordInput from "@/src/components/PasswordInput";
 import { IconBuilding } from "@/src/components/icons";
+import { roleLabel } from "@/src/lib/access";
 import { toast } from "sonner";
 
 interface UserInfo {
@@ -69,7 +70,7 @@ export default function Profile() {
             ...prev,
             ongName: ongData.name || "",
             cnpj: formattedCnpj,
-            role: ongData.userRole || loadedUser?.role || "",
+            role: ongData.isSuperAdmin ? "superadmin" : ongData.userRole || "",
           }));
         }
       } catch (err) {
@@ -157,19 +158,8 @@ export default function Profile() {
     }
   };
 
-  const getRoleLabel = (role: string) => {
-    switch (role) {
-      case "admin":
-        return "Administrador";
-      case "finance_manager":
-        return "Gestor Financeiro";
-      case "member":
-      case "colaborador":
-        return "Voluntário";
-      default:
-        return role || "Membro";
-    }
-  };
+  const getRoleLabel = (role: string) => (role ? roleLabel(role) : "Membro");
+
 
   if (loading) {
     return <LoadingScreen text="Carregando perfil..." />;

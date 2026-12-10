@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, getApiErrorMessage } from "./api";
 
 export interface Financial {
   id: string;
@@ -6,7 +6,9 @@ export interface Financial {
   type: "receita" | "despesa";
   amount: number;
   description: string;
+  /** Nome da categoria (cópia, usada em listas e relatórios) */
   category: string;
+  categoryId: string | null;
   date: string;
   status: "pendente" | "confirmado";
   notes?: string;
@@ -17,7 +19,7 @@ export interface Financial {
 export interface FinancialListFilters {
   type?: "receita" | "despesa";
   status?: "pendente" | "confirmado";
-  category?: string;
+  categoryId?: string;
   startDate?: string;
   endDate?: string;
   orderBy?: "date" | "amount" | "createdAt";
@@ -45,8 +47,9 @@ export interface CreateFinancialInput {
   type: Financial["type"];
   amount: number;
   description: string;
-  category: string;
+  categoryId: string;
   date: string;
+  status?: Financial["status"];
   notes?: string;
 }
 
@@ -54,11 +57,39 @@ export interface UpdateFinancialInput {
   type?: Financial["type"];
   amount?: number;
   description?: string;
-  category?: string;
+  categoryId?: string;
   date?: string;
   status?: Financial["status"];
   notes?: string;
 }
+
+export interface FinancialCategory {
+  id: string;
+  ongId: string;
+  type: Financial["type"];
+  name: string;
+  /** Quantidade de lançamentos que usam a categoria */
+  usage?: number;
+}
+
+const wrap = async <T,>(fn: () => Promise<T>, fallback: string): Promise<T> => {
+  try {
+    return await fn();
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, fallback));
+  }
+};
+
+export const categoryService = {
+  list: (ongId: string) =>
+    wrap(async () => (await api.get(`/ong/${ongId}/financial/categories`)).data as FinancialCategory[], "Erro ao carregar categorias"),
+  create: (ongId: string, type: Financial["type"], name: string) =>
+    wrap(async () => (await api.post(`/ong/${ongId}/financial/categories`, { type, name })).data as FinancialCategory, "Erro ao criar categoria"),
+  rename: (ongId: string, id: string, name: string) =>
+    wrap(async () => (await api.patch(`/ong/${ongId}/financial/categories/${id}`, { name })).data as FinancialCategory, "Erro ao renomear categoria"),
+  remove: (ongId: string, id: string) =>
+    wrap(async () => (await api.delete(`/ong/${ongId}/financial/categories/${id}`)).data as { message: string }, "Erro ao excluir categoria"),
+};
 
 export const financialService = {
   async list(

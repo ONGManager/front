@@ -7,6 +7,7 @@ import LogoSocialElo from "@/src/components/LogoSocialElo";
 import { IconMenu } from "@/src/components/icons";
 import LoadingScreen from "@/src/components/LoadingScreen";
 import { getOngApi } from "@/src/services/ongService";
+import { accessFrom, NO_ACCESS, type OngAccess } from "@/src/lib/access";
 import "@/src/app/globals.css";
 
 export default function PrivateLayout({
@@ -16,7 +17,7 @@ export default function PrivateLayout({
 }>) {
   const router = useRouter();
   const pathname = usePathname();
-  const [userRole, setUserRole] = useState<string>("member");
+  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
   const [ongName, setOngName] = useState("");
   const [loading, setLoading] = useState(true);
   const [hasOngSelected, setHasOngSelected] = useState(false);
@@ -45,7 +46,7 @@ export default function PrivateLayout({
     async function loadOngRole() {
       try {
         const ongData = await getOngApi(ongId!);
-        setUserRole(ongData.userRole);
+        setAccess(accessFrom(ongData));
         setOngName(ongData.name ?? "");
       } catch (err) {
         localStorage.removeItem("selectedOngId");
@@ -57,7 +58,19 @@ export default function PrivateLayout({
     loadOngRole();
   }, [router, pathname, isSeletorPage]);
 
-  if (loading) {
+  // Página que o cargo não acessa (ex.: digitou a URL): volta para o dashboard
+  const blocked =
+    !loading &&
+    hasOngSelected &&
+    ((pathname.startsWith("/bill") && access.permissions.finance === "none") ||
+      (pathname.startsWith("/events") && access.permissions.events === "none") ||
+      (pathname.startsWith("/members") && !access.isManager));
+
+  useEffect(() => {
+    if (blocked) router.replace("/dashboard");
+  }, [blocked, router]);
+
+  if (loading || blocked) {
     return <LoadingScreen text="Carregando informações da organização..." />;
   }
 
@@ -70,7 +83,7 @@ export default function PrivateLayout({
   return (
     <div className="min-h-screen flex bg-[var(--bg)] overflow-x-hidden">
       <Sidebar
-        userRole={userRole}
+        access={access}
         ongName={ongName}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}

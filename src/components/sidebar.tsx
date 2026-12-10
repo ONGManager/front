@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getMeApi, logoutApi } from "../services/authService";
 import LogoSocialElo from "./LogoSocialElo";
 import { useTheme } from "../hooks/useTheme";
+import { NO_ACCESS, roleLabel, type OngAccess } from "../lib/access";
 import {
   IconCalendar,
   IconClose,
@@ -19,7 +20,7 @@ import {
 } from "./icons";
 
 interface SidebarProps {
-  userRole?: string;
+  access?: OngAccess;
   ongName?: string;
   isOpen?: boolean;
   onClose?: () => void;
@@ -29,28 +30,28 @@ interface NavItem {
   href: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  adminOnly: boolean;
+  /** Aparece só para quem tem acesso (permissões do cargo). */
+  visible: (a: OngAccess) => boolean;
 }
+
+const always = () => true;
 
 // Módulos futuros (doações, beneficiários, documentos...) entram aqui quando existirem
 const navSections: { title: string; items: NavItem[] }[] = [
   {
     title: "Gestão",
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: IconDashboard, adminOnly: false },
-      { href: "/kanban", label: "Tarefas", icon: IconTasks, adminOnly: false },
-      { href: "/bill", label: "Financeiro", icon: IconWallet, adminOnly: false },
-      { href: "/events", label: "Eventos", icon: IconCalendar, adminOnly: false },
+      { href: "/dashboard", label: "Dashboard", icon: IconDashboard, visible: always },
+      { href: "/kanban", label: "Tarefas", icon: IconTasks, visible: always },
+      { href: "/bill", label: "Financeiro", icon: IconWallet, visible: (a) => a.permissions.finance !== "none" },
+      { href: "/events", label: "Eventos", icon: IconCalendar, visible: (a) => a.permissions.events !== "none" },
     ],
   },
   {
     title: "Pessoas",
-    items: [{ href: "/members", label: "Membros", icon: IconUsers, adminOnly: true }],
+    items: [{ href: "/members", label: "Membros", icon: IconUsers, visible: (a) => a.isManager }],
   },
 ];
-
-const roleLabel = (role: string) =>
-  role === "admin" ? "Administrador" : role === "finance_manager" ? "Gestor Financeiro" : "Voluntário";
 
 const initialsOf = (name: string) =>
   name
@@ -61,12 +62,12 @@ const initialsOf = (name: string) =>
     .toUpperCase()
     .slice(0, 2);
 
-export default function Sidebar({ userRole = "member", ongName = "", isOpen = false, onClose }: SidebarProps) {
+export default function Sidebar({ access = NO_ACCESS, ongName = "", isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [userName, setUserName] = useState("");
-  const isAdmin = userRole === "admin";
+  const isAdmin = access.isManager;
 
   useEffect(() => {
     getMeApi()
@@ -124,14 +125,16 @@ export default function Sidebar({ userRole = "member", ongName = "", isOpen = fa
           </span>
           <span className="flex-1 min-w-0 flex flex-col">
             <span className="text-sm font-bold text-[var(--sidebar-text)] truncate">{ongName || "Organização"}</span>
-            <span className="text-xs text-[var(--sidebar-sub)]">{roleLabel(userRole)}</span>
+            <span className="text-xs text-[var(--sidebar-sub)] flex items-center gap-1.5">
+              {access.isSuperAdmin ? "Admin do sistema" : roleLabel(access.role)}
+            </span>
           </span>
           <IconSelector className="w-4 h-4 text-[var(--sidebar-sub)] shrink-0" />
         </Link>
 
         {/* Navegação */}
         {navSections.map((section) => {
-          const items = section.items.filter((item) => !item.adminOnly || isAdmin);
+          const items = section.items.filter((item) => item.visible(access));
           if (!items.length) return null;
           return (
             <div key={section.title} className="flex flex-col gap-0.5">

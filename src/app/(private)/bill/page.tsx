@@ -4,10 +4,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   financialService,
+  categoryService,
   type Financial,
+  type FinancialCategory,
   type FinancialSummary,
 } from "@/src/services/financialService";
-import { Field, Select } from "@/src/components/form";
+import CategoryManager from "@/src/components/CategoryManager";
+import { accessFrom, NO_ACCESS, type OngAccess } from "@/src/lib/access";
+import { Field, Select, DatePicker } from "@/src/components/form";
 import {
   Modal,
   ModalHeader,
@@ -21,7 +25,7 @@ import PageHeader from "@/src/components/PageHeader";
 import { IconArrowDownLeft, IconArrowUpRight, IconEdit, IconFileDown, IconPlus, IconTrash } from "@/src/components/icons";
 import { toast } from "sonner";
 
-// Data no fuso local (YYYY-MM-DD) para inputs type="date"; toISOString usaria UTC e pularia de dia à noite
+// Data no fuso local (YYYY-MM-DD) para o DatePicker; toISOString usaria UTC e pularia de dia à noite
 function toLocalDateInput(value: Date | string = new Date()) {
   const d = new Date(value);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -41,11 +45,19 @@ export default function Bill() {
   const [filterStatus, setFilterStatus] = useState<
     "all" | "pendente" | "confirmado"
   >("all");
+  const [filterCategory, setFilterCategory] = useState<string>("");
   const [ongId, setOngId] = useState<string>("");
-  const [userRole, setUserRole] = useState<string>("");
+  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
+  const [categories, setCategories] = useState<FinancialCategory[]>([]);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
 
-  // Apenas administradores e gestores financeiros podem criar, editar e excluir lançamentos
-  const canManage = userRole === "admin" || userRole === "finance_manager";
+  // Criar, editar e excluir lançamentos depende da permissão do cargo (definida pelo gestor)
+  const canManage = access.permissions.finance === "manage";
+
+  // Nova categoria direto no lançamento
+  const [newCatOpen, setNewCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState("");
+  const [creatingCat, setCreatingCat] = useState(false);
 
   // Estados do Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -66,7 +78,7 @@ export default function Bill() {
     description: "",
     type: "despesa" as "receita" | "despesa",
     amount: "",
-    category: "outro",
+    categoryId: "",
     date: toLocalDateInput(),
     status: "confirmado" as "pendente" | "confirmado",
     notes: "",
@@ -81,26 +93,40 @@ export default function Bill() {
     }
     setOngId(storedOngId);
     loadData(storedOngId);
-  }, [router, filterType, filterStatus]);
+  }, [router, filterType, filterStatus, filterCategory]);
 
-  // Carrega o cargo do usuário na organização selecionada
+  // Permissões do cargo e categorias da organização
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) return;
     getOngApi(storedOngId)
-      .then((ongData) => setUserRole(ongData.userRole))
-      .catch(() => setUserRole(""));
+      .then((ongData) => setAccess(accessFrom(ongData)))
+      .catch(() => setAccess(NO_ACCESS));
+    loadCategories(storedOngId);
   }, []);
+
+  const loadCategories = async (currentOngId = ongId) => {
+    if (!currentOngId) return;
+    try {
+      setCategories(await categoryService.list(currentOngId));
+    } catch {
+      setCategories([]);
+    }
+  };
+
+  const currentFilter = () => {
+    const filter: { type?: "receita" | "despesa"; status?: "pendente" | "confirmado"; categoryId?: string } = {};
+    if (filterType !== "all") filter.type = filterType;
+    if (filterStatus !== "all") filter.status = filterStatus;
+    if (filterCategory) filter.categoryId = filterCategory;
+    return filter;
+  };
 
   // Função única para buscar dados do backend
   const loadData = async (currentOngId: string) => {
     try {
       setLoading(true);
-      const filter: any = {};
-      if (filterType !== "all") filter.type = filterType;
-      if (filterStatus !== "all") filter.status = filterStatus;
-
-      const result = await financialService.list(currentOngId, 0, 100, filter);
+      const result = await financialService.list(currentOngId, 0, 100, currentFilter());
       setFinancials(result.data);
 
       const summaryData = await financialService.summary(currentOngId);
@@ -121,11 +147,12 @@ export default function Bill() {
       description: "",
       type: "despesa",
       amount: "",
-      category: "outro",
+      categoryId: "",
       date: toLocalDateInput(),
       status: "confirmado",
       notes: "",
     });
+    setNewCatOpen(false);
     setModalOpen(true);
   };
 
@@ -144,11 +171,12 @@ export default function Bill() {
       amount: formatMoneyInput(
         String(Math.round(Number(financial.amount) * 100)),
       ),
-      category: financial.category,
+      categoryId: financial.categoryId ?? "",
       date: toLocalDateInput(financial.date),
       status: financial.status,
       notes: financial.notes || "",
     });
+    setNewCatOpen(false);
     setModalOpen(true);
   };
 
@@ -187,10 +215,33 @@ export default function Bill() {
   };
 
   const handleFormChange = (field: string, value: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setFormData((prev) => {
+      const next = { ...prev, [field]: value };
+      // Categoria é por tipo: ao trocar receita/despesa, limpa a que não serve mais
+      if (field === "type" && prev.categoryId) {
+        const cat = categories.find((c) => c.id === prev.categoryId);
+        if (cat && cat.type !== value) next.categoryId = "";
+      }
+      return next;
+    });
+  };
+
+  const handleCreateCategory = async () => {
+    const name = newCatName.trim();
+    if (!name) return;
+    setCreatingCat(true);
+    try {
+      const created = await categoryService.create(ongId, formData.type, name);
+      await loadCategories();
+      handleFormChange("categoryId", created.id);
+      setNewCatName("");
+      setNewCatOpen(false);
+      toast.success(`Categoria "${created.name}" criada`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao criar categoria");
+    } finally {
+      setCreatingCat(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -204,8 +255,8 @@ export default function Bill() {
       return;
     }
 
-    if (!formData.category.trim()) {
-      toast.error("Categoria é obrigatória");
+    if (!formData.categoryId) {
+      toast.error("Escolha uma categoria");
       return;
     }
 
@@ -215,7 +266,7 @@ export default function Bill() {
         description: formData.description,
         type: formData.type,
         amount: parseMoneyInput(formData.amount),
-        category: formData.category,
+        categoryId: formData.categoryId,
         // Meio-dia local evita que a data volte um dia ao converter para UTC
         date: new Date(`${formData.date}T12:00:00`).toISOString(),
         notes: formData.notes || undefined,
@@ -228,12 +279,13 @@ export default function Bill() {
         });
         toast.success("Conta atualizada com sucesso!");
       } else {
-        await financialService.create(ongId, basePayload);
+        await financialService.create(ongId, { ...basePayload, status: formData.status });
         toast.success("Conta adicionada com sucesso!");
       }
 
       closeModal();
       loadData(ongId);
+      loadCategories();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Erro ao salvar conta",
@@ -255,6 +307,7 @@ export default function Bill() {
       setDeleteDialogOpen(false);
       setFinancialToDelete(null);
       loadData(ongId);
+      loadCategories();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Erro ao excluir movimento",
@@ -291,11 +344,7 @@ export default function Bill() {
     if (!ongId) return;
     try {
       setExportingFormat(format);
-      const filter: any = {};
-      if (filterType !== "all") filter.type = filterType;
-      if (filterStatus !== "all") filter.status = filterStatus;
-
-      const blob = await financialService.exportReport(ongId, format, filter);
+      const blob = await financialService.exportReport(ongId, format, currentFilter());
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.style.display = "none";
@@ -353,6 +402,14 @@ export default function Bill() {
               <IconFileDown className="w-[18px] h-[18px] text-coral-600" />
               {exportingFormat === "pdf" ? "Exportando..." : "Relatório PDF"}
             </button>
+            {canManage && (
+              <button type="button" className="btn-secondary" onClick={() => setCategoriesOpen(true)}>
+                <svg className="w-[18px] h-[18px] text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5a1.99 1.99 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                Categorias
+              </button>
+            )}
             {canManage && (
               <button type="button" className="btn-primary" onClick={openCreateModal}>
                 <IconPlus className="w-[18px] h-[18px]" />
@@ -418,6 +475,25 @@ export default function Bill() {
                 </button>
               ))}
             </div>
+            <span className="w-px h-6 bg-[var(--card-border)] mx-1" aria-hidden="true" />
+            <div className="w-[210px]">
+              <Select
+                aria-label="Filtrar por categoria"
+                value={filterCategory}
+                onChange={setFilterCategory}
+                className="h-9! text-sm rounded-full! px-3.5!"
+                options={[
+                  { value: "", label: "Todas as categorias" },
+                  ...categories
+                    .filter((c) => filterType === "all" || c.type === filterType)
+                    .map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                      dot: c.type === "receita" ? "bg-brand-500" : "bg-coral-500",
+                    })),
+                ]}
+              />
+            </div>
           </div>
         </div>
 
@@ -453,7 +529,12 @@ export default function Bill() {
                           <span className="block text-[13px] text-[var(--muted)] truncate max-w-[360px]">{financial.notes}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-[15px] text-[var(--muted)] capitalize">{financial.category}</td>
+                      <td className="px-4 py-3.5">
+                        <span className="inline-flex items-center gap-1.5 text-[14px] text-[var(--muted)]">
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${receita ? "bg-brand-500" : "bg-coral-500"}`} aria-hidden="true" />
+                          {financial.category || "Sem categoria"}
+                        </span>
+                      </td>
                       <td className="px-4 py-3.5 text-[15px] text-[var(--muted)] whitespace-nowrap">
                         {new Date(financial.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
                       </td>
@@ -588,33 +669,87 @@ export default function Bill() {
             </Field>
 
             <Field label="Data" required htmlFor="fin-date">
-              <input
+              <DatePicker
                 id="fin-date"
-                type="date"
-                className="input"
                 value={formData.date}
-                onChange={(e) => handleFormChange("date", e.target.value)}
-                required
+                onChange={(v) => handleFormChange("date", v)}
                 disabled={submitting}
               />
             </Field>
 
             <Field label="Categoria" required htmlFor="fin-category">
-              <input
-                id="fin-category"
-                className="input"
-                list="fin-categories"
-                value={formData.category}
-                onChange={(e) => handleFormChange("category", e.target.value)}
-                required
-                placeholder="Ex.: Aluguel, doação"
-                disabled={submitting}
-              />
-              <datalist id="fin-categories">
-                {[...new Set(financials.map((f) => f.category).filter(Boolean))].map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
+              {newCatOpen ? (
+                <span className="flex items-center gap-2">
+                  <input
+                    id="fin-category"
+                    autoFocus
+                    className="input flex-1 min-w-0"
+                    value={newCatName}
+                    maxLength={60}
+                    onChange={(e) => setNewCatName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleCreateCategory();
+                      } else if (e.key === "Escape") {
+                        e.stopPropagation();
+                        setNewCatOpen(false);
+                      }
+                    }}
+                    placeholder={`Nova categoria de ${formData.type}`}
+                    disabled={creatingCat}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCreateCategory}
+                    disabled={!newCatName.trim() || creatingCat}
+                    className="btn-primary h-[46px]! px-3.5! shrink-0"
+                  >
+                    Criar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewCatOpen(false)}
+                    className="w-[46px] h-[46px] shrink-0 rounded-[12px] flex items-center justify-center text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] cursor-pointer"
+                    aria-label="Cancelar nova categoria"
+                    title="Cancelar"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M6 18 18 6M6 6l12 12" /></svg>
+                  </button>
+                </span>
+              ) : (
+                <span className="flex items-center gap-2">
+                  <span className="flex-1 min-w-0">
+                    <Select
+                      id="fin-category"
+                      value={formData.categoryId}
+                      onChange={(v) => handleFormChange("categoryId", v)}
+                      disabled={submitting}
+                      placeholder="Escolha a categoria"
+                      options={categories
+                        .filter((c) => c.type === formData.type)
+                        .map((c) => ({
+                          value: c.id,
+                          label: c.name,
+                          dot: c.type === "receita" ? "bg-brand-500" : "bg-coral-500",
+                        }))}
+                    />
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewCatName("");
+                      setNewCatOpen(true);
+                    }}
+                    disabled={submitting}
+                    className="w-[46px] h-[46px] shrink-0 rounded-[12px] border border-[var(--input-border)] bg-[var(--input)] flex items-center justify-center text-[var(--muted)] hover:border-[var(--input-ring)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    aria-label="Nova categoria"
+                    title="Nova categoria"
+                  >
+                    <IconPlus className="w-[18px] h-[18px]" />
+                  </button>
+                </span>
+              )}
             </Field>
 
             <Field label="Status" htmlFor="fin-status">
@@ -666,6 +801,17 @@ export default function Bill() {
           </ModalButton>
         </ModalFooter>
       </Modal>
+
+      <CategoryManager
+        open={categoriesOpen}
+        onClose={() => setCategoriesOpen(false)}
+        ongId={ongId}
+        categories={categories}
+        onChanged={async () => {
+          await loadCategories();
+          loadData(ongId);
+        }}
+      />
 
       {/* Modal de Excluir Movimento */}
       <ConfirmModal

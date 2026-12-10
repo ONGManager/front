@@ -6,6 +6,7 @@ import AuthShell, { AuthCardBody } from "@/src/components/AuthShell";
 import { IconBuilding, IconLogout, IconPlus } from "@/src/components/icons";
 import { getMyOngsApi, createOngApi } from "../../../services/ongService";
 import { logoutApi } from "../../../services/authService";
+import { roleLabel } from "@/src/lib/access";
 import { toast } from "sonner";
 import { aplicarMascaraCNPJ } from "@/schema";
 import {
@@ -108,8 +109,6 @@ export default function SeletorOrganizacao() {
     }
   };
 
-  const roleLabel = (role: string) =>
-    role === "admin" ? "Administrador" : role === "finance_manager" ? "Gestor Financeiro" : "Voluntário";
 
   const initials = (name: string) =>
     name

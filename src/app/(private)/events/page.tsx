@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Field, Select, Spinner } from "@/src/components/form";
+import { Field, Select, Spinner, DatePicker } from "@/src/components/form";
 import {
   Modal,
   ModalHeader,
@@ -12,6 +12,7 @@ import {
   ModalButton,
   ConfirmModal,
 } from "@/src/components/Modal";
+import { accessFrom, NO_ACCESS, type OngAccess } from "@/src/lib/access";
 import { toast } from "sonner";
 import {
   getEventsApi,
@@ -166,7 +167,7 @@ function MobileDeviceFrame({ children }: { children: React.ReactNode }) {
 export default function EventsPage() {
   const router = useRouter();
   const [ongId, setOngId] = useState<string>("");
-  const [userRole, setUserRole] = useState<string>("colaborador");
+  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState<EventItem[]>([]);
 
@@ -209,7 +210,8 @@ export default function EventsPage() {
   const [eventToDelete, setEventToDelete] = useState<EventItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const isAdmin = userRole === "admin";
+  // Criar, editar e excluir eventos depende da permissão do cargo
+  const isAdmin = access.permissions.events === "manage";
 
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
@@ -229,7 +231,7 @@ export default function EventsPage() {
         getOngApi(id),
       ]);
       setEvents(eventsData);
-      setUserRole(ongData.userRole);
+      setAccess(accessFrom(ongData));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao carregar dados de eventos");
     } finally {
@@ -936,14 +938,7 @@ export default function EventsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Data e horário" required htmlFor="ev-date">
-                <input
-                  id="ev-date"
-                  type="datetime-local"
-                  className="input"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  required
-                />
+                <DatePicker id="ev-date" withTime value={date} onChange={setDate} />
               </Field>
 
               <Field label="Quantidade de ingressos" required htmlFor="ev-tickets">

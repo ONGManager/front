@@ -1,4 +1,5 @@
 import { api, getApiErrorMessage } from "./api";
+import type { ConfigurableRole, OrgRole, RolePermissions } from "../lib/access";
 
 export async function getMyOngsApi() {
   try {
@@ -81,7 +82,7 @@ export async function acceptInviteApi(token: string): Promise<{ message: string;
 export async function updateMemberRoleApi(
   ongId: string,
   memberId: string,
-  role: "admin" | "finance_manager" | "member"
+  role: OrgRole
 ) {
   try {
     const { data } = await api.patch(`/ong/${ongId}/members/${memberId}/role`, { role });
@@ -106,12 +107,13 @@ export interface DashboardStats {
   pendingTasks: number;
   totalTasks: number;
   activeEvents: number;
+  /** null quando o cargo não tem acesso ao financeiro */
   financial: {
     totalReceitas: number;
     totalDespesas: number;
     balance: number;
     totalTransactions: number;
-  };
+  } | null;
 }
 
 export async function getDashboardStatsApi(ongId: string): Promise<DashboardStats> {
@@ -123,4 +125,26 @@ export async function getDashboardStatsApi(ongId: string): Promise<DashboardStat
   }
 }
 
+export type RolePermissionsMap = Record<ConfigurableRole, RolePermissions>;
 
+export async function getRolePermissionsApi(ongId: string): Promise<RolePermissionsMap> {
+  try {
+    const { data } = await api.get(`/ong/${ongId}/permissions`);
+    return data;
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Erro ao carregar permissões"));
+  }
+}
+
+export async function updateRolePermissionsApi(
+  ongId: string,
+  role: ConfigurableRole,
+  permissions: RolePermissions,
+): Promise<RolePermissionsMap> {
+  try {
+    const { data } = await api.put(`/ong/${ongId}/permissions`, { role, permissions });
+    return data;
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Erro ao salvar permissões"));
+  }
+}
