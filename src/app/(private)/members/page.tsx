@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Button,
-  CircularProgress,
-} from "@mui/material";
+import { CircularProgress } from "@mui/material";
+import PageHeader from "@/src/components/PageHeader";
+import { IconPlus } from "@/src/components/icons";
 import {
   Modal,
   ModalHeader,
@@ -237,10 +236,10 @@ export default function MembersPage() {
       case "admin":
         return "bg-brand-100 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300 border-brand-300 dark:border-brand-800";
       case "finance_manager":
-        return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800";
+        return "bg-coral-50 text-coral-700 dark:bg-coral-950/50 dark:text-coral-300 border-coral-200 dark:border-coral-900";
       case "member":
       default:
-        return "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-300 dark:border-blue-800";
+        return "bg-[var(--table-head)] text-[var(--text)] border-[var(--card-border)]";
     }
   };
 
@@ -254,80 +253,59 @@ export default function MembersPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">
-            Gestão de Membros
-          </h1>
-          <p className="text-sm text-[var(--muted)] mt-1">
-            Gerencie permissões, altere cargos e convide voluntários para sua organização.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outlined"
-            onClick={handleOpenInviteModal}
-            className="border-brand-600! text-brand-600! hover:bg-brand-50! dark:hover:bg-brand-950/30! font-medium normal-case"
-            startIcon={
+    <div className="max-w-6xl">
+      <PageHeader
+        title="Membros"
+        subtitle="Gerencie permissões, altere cargos e convide voluntários para a organização."
+        actions={
+          <>
+            <button type="button" onClick={handleOpenInviteModal} className="btn-secondary">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
               </svg>
-            }
-          >
-            Link de Convite
-          </Button>
-          <Button
-            variant="contained"
-            onClick={openVolunteerModal}
-            className="bg-brand-600! hover:bg-brand-700! text-white font-medium normal-case shadow-sm"
-            startIcon={
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-              </svg>
-            }
-          >
-            Novo Voluntário
-          </Button>
-        </div>
-      </div>
-
-      {/* Barra de Busca e Métricas */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[var(--surface)] p-4 rounded-xl border border-[var(--card-border)] shadow-xs">
-        <div className="relative w-full sm:w-80">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--muted)]">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <input
-            type="text"
-            placeholder="Buscar por nome ou e-mail..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-[var(--input)] border border-[var(--input-border)] rounded-lg text-sm text-[var(--text)] placeholder-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors"
-          />
-        </div>
-        <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>{filteredMembers.length} membro(s) ativo(s)</span>
-        </div>
-      </div>
+              Link de convite
+            </button>
+            <button type="button" onClick={openVolunteerModal} className="btn-primary">
+              <IconPlus className="w-4 h-4" />
+              Novo voluntário
+            </button>
+          </>
+        }
+      />
 
       {/* Tabela de Membros */}
-      <div className="bg-[var(--surface)] rounded-xl border border-[var(--card-border)] shadow-xs overflow-hidden">
+      <div className="card overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-[var(--card-border)]">
+          <div>
+            <h2 className="text-[16px] font-bold text-[var(--text)]">Equipe</h2>
+            <p className="text-[13px] text-[var(--muted)]">
+              {filteredMembers.length} {filteredMembers.length === 1 ? "membro ativo" : "membros ativos"}
+            </p>
+          </div>
+          <span className="relative w-full sm:w-80">
+            <svg className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Buscar por nome ou e-mail..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input has-icon h-[42px]! text-sm"
+            />
+          </span>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[var(--table-head)] border-b border-[var(--surface-border)] text-xs uppercase tracking-wider text-[var(--muted)] font-semibold">
+              <tr className="bg-[var(--table-head)] border-b border-[var(--card-border)] text-xs uppercase tracking-wider text-[var(--muted)] font-semibold">
                 <th className="px-6 py-4">Membro</th>
-                <th className="px-6 py-4">Cargo / Função</th>
+                <th className="px-6 py-4">Cargo</th>
                 <th className="px-6 py-4">Status</th>
                 <th className="px-6 py-4 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--surface-border)] text-sm">
+            <tbody className="divide-y divide-[var(--card-border)] text-sm">
               {filteredMembers.map((member) => {
                 const isSelf = member.userId === currentUserId;
                 const isUpdatingThisRole = updatingRoleId === member.id;
@@ -340,7 +318,7 @@ export default function MembersPage() {
                     {/* Membro */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center text-sm border border-brand-200 dark:border-brand-800 shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center text-[13px] shrink-0">
                           {member.user.name
                             .split(" ")
                             .map((n) => n[0])
@@ -349,10 +327,10 @@ export default function MembersPage() {
                             .toUpperCase()}
                         </div>
                         <div>
-                          <div className="font-medium text-[var(--text)] flex items-center gap-2">
+                          <div className="font-semibold text-[var(--text)] flex items-center gap-2">
                             {member.user.name}
                             {isSelf && (
-                              <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded-sm bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-coral-50 text-coral-700 dark:bg-coral-950/50 dark:text-coral-300">
                                 Você
                               </span>
                             )}
@@ -383,7 +361,7 @@ export default function MembersPage() {
                                 )
                               }
                               disabled={isUpdatingThisRole}
-                              className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border appearance-none pr-7 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all bg-[var(--input)] text-[var(--text)] ${getRoleBadgeStyle(
+                              className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border appearance-none pr-7 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all ${getRoleBadgeStyle(
                                 member.role,
                               )}`}
                             >
@@ -411,8 +389,8 @@ export default function MembersPage() {
 
                     {/* Ações: Inativar Membro (sem hard delete) */}
                     <td className="px-6 py-4 text-right">
-                      <Button
-                        size="small"
+                      <button
+                        type="button"
                         onClick={() => handleOpenInactivate(member)}
                         disabled={isSelf}
                         title={
@@ -420,19 +398,13 @@ export default function MembersPage() {
                             ? "Você não pode inativar a si mesmo"
                             : "Inativar membro (desativa acesso sem apagar dados)"
                         }
-                        className={`text-xs font-medium normal-case px-2.5 py-1 rounded-md transition-colors ${
-                          isSelf
-                            ? "text-gray-400 cursor-not-allowed opacity-50"
-                            : "text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
-                        }`}
-                        startIcon={
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                          </svg>
-                        }
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer disabled:text-[var(--muted)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                       >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
                         Inativar
-                      </Button>
+                      </button>
                     </td>
                   </tr>
                 );

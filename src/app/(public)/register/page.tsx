@@ -8,8 +8,8 @@ import {
   type RegisterOngFormData,
   aplicarMascaraCNPJ,
 } from "@/schema";
-import LoginPadrao from "../../../components/Login";
-import Button from "@mui/material/Button";
+import { AuthCard } from "@/src/components/AuthShell";
+import PasswordInput from "@/src/components/PasswordInput";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { registerApi, sendVerificationCodeApi } from "../../../services/authService";
@@ -18,8 +18,6 @@ import { toast } from "sonner";
 export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Estados da Validação por Código de 6 dígitos
   const [verificationCode, setVerificationCode] = useState<string[]>(["", "", "", "", "", ""]);
@@ -250,16 +248,21 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start py-8 px-4">
-      <div className="w-full max-w-[440px]">
-        <LoginPadrao
-          Titulo="Crie sua Conta!"
-          Subtitulo="Cadastre sua organização e comece a gerenciar em minutos"
-        />
-
-        <div className="flex flex-col items-center justify-center mt-4 mb-2 mx-auto w-full bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl p-6 md:p-8">
+    <AuthCard
+      title="Cadastre sua organização"
+      subtitle="Comece a gerenciar tarefas, finanças e eventos em minutos."
+      maxWidth={460}
+      footer={
+        <>
+          Já tem uma conta?{" "}
+          <Link href="/" className="font-bold text-[var(--accent)] hover:opacity-80">
+            Entrar
+          </Link>
+        </>
+      }
+    >
           {/* Stepper Superior */}
-          <div className="w-full mb-6">
+          <div className="w-full">
             <div className="flex items-center justify-between mb-2">
               <motion.div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
@@ -338,14 +341,14 @@ export default function Register() {
                       type="text"
                       placeholder="Digite o nome da sua organização"
                       {...register("nomeOng")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
+                      className={`input ${
                         errors.nomeOng
-                          ? "border-red-500"
-                          : "border-[var(--input-border)]"
+                          ? "border-red-500!"
+                          : ""
                       }`}
                     />
                     {errors.nomeOng && (
-                      <span className="text-red-500 text-xs mt-1 block">
+                      <span className="text-red-600 dark:text-red-400 text-xs mt-1.5 block">
                         {errors.nomeOng.message}
                       </span>
                     )}
@@ -365,27 +368,22 @@ export default function Register() {
                         handleCNPJChange(e);
                       }}
                       maxLength={18}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
+                      className={`input ${
                         errors.cnpj
-                          ? "border-red-500"
-                          : "border-[var(--input-border)]"
+                          ? "border-red-500!"
+                          : ""
                       }`}
                     />
                     {errors.cnpj && (
-                      <span className="text-red-500 text-xs mt-1 block">
+                      <span className="text-red-600 dark:text-red-400 text-xs mt-1.5 block">
                         {errors.cnpj.message}
                       </span>
                     )}
                   </div>
 
-                  <Button
-                    variant="contained"
-                    type="button"
-                    onClick={handleNextStep}
-                    className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold mt-2 cursor-pointer shadow-md"
-                  >
+                  <button type="button" onClick={handleNextStep} className="btn-primary w-full h-[50px] text-base mt-1">
                     Continuar
-                  </Button>
+                  </button>
                 </motion.div>
               )}
 
@@ -401,20 +399,20 @@ export default function Register() {
                 >
                   <div>
                     <label className="block mb-1.5 text-sm font-semibold text-[var(--text)]">
-                      Nome do Responsável <span className="text-red-500">*</span>
+                      Nome do responsável <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       placeholder="Digite o seu nome completo"
                       {...register("nomeResponsavel")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
+                      className={`input ${
                         errors.nomeResponsavel
-                          ? "border-red-500"
-                          : "border-[var(--input-border)]"
+                          ? "border-red-500!"
+                          : ""
                       }`}
                     />
                     {errors.nomeResponsavel && (
-                      <span className="text-red-500 text-xs mt-1 block">
+                      <span className="text-red-600 dark:text-red-400 text-xs mt-1.5 block">
                         {errors.nomeResponsavel.message}
                       </span>
                     )}
@@ -428,94 +426,72 @@ export default function Register() {
                       type="email"
                       placeholder="seu@email.com"
                       {...register("email")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
+                      className={`input ${
                         errors.email
-                          ? "border-red-500"
-                          : "border-[var(--input-border)]"
+                          ? "border-red-500!"
+                          : ""
                       }`}
                     />
                     {errors.email && (
-                      <span className="text-red-500 text-xs mt-1 block">
+                      <span className="text-red-600 dark:text-red-400 text-xs mt-1.5 block">
                         {errors.email.message}
                       </span>
                     )}
                   </div>
 
-                  <div className="relative w-full">
+                  <div className="w-full">
                     <label className="block mb-1.5 text-sm font-semibold text-[var(--text)]">
                       Senha <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type={showPassword ? "text" : "password"}
+                    <PasswordInput
                       placeholder="Mínimo 8 caracteres"
                       {...register("password")}
                       onKeyDown={handleSenhaKeyDown}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
+                      className={`input ${
                         errors.password
-                          ? "border-red-500"
-                          : "border-[var(--input-border)]"
+                          ? "border-red-500!"
+                          : ""
                       }`}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-3 top-[34px] text-[var(--muted)] hover:text-[var(--text)] text-sm cursor-pointer"
-                    >
-                      {showPassword ? "Ocultar" : "Mostrar"}
-                    </button>
                     {errors.password && (
-                      <span className="text-red-500 text-xs mt-1 block">
+                      <span className="text-red-600 dark:text-red-400 text-xs mt-1.5 block">
                         {errors.password.message}
                       </span>
                     )}
                   </div>
 
-                  <div className="relative w-full">
+                  <div className="w-full">
                     <label className="block mb-1.5 text-sm font-semibold text-[var(--text)]">
                       Confirmar Senha <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type={showConfirmPassword ? "text" : "password"}
+                    <PasswordInput
                       placeholder="Repita sua senha"
                       {...register("confirmPassword")}
-                      className={`w-full h-10 bg-[var(--input)] text-[var(--text)] border-2 rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition ${
+                      className={`input ${
                         errors.confirmPassword
-                          ? "border-red-500"
-                          : "border-[var(--input-border)]"
+                          ? "border-red-500!"
+                          : ""
                       }`}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword((v) => !v)}
-                      className="absolute right-3 top-[34px] text-[var(--muted)] hover:text-[var(--text)] text-sm cursor-pointer"
-                    >
-                      {showConfirmPassword ? "Ocultar" : "Mostrar"}
-                    </button>
                     {errors.confirmPassword && (
-                      <span className="text-red-500 text-xs mt-1 block">
+                      <span className="text-red-600 dark:text-red-400 text-xs mt-1.5 block">
                         {errors.confirmPassword.message}
                       </span>
                     )}
                   </div>
 
                   <div className="flex gap-3 mt-2">
-                    <Button
-                      variant="outlined"
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="w-1/2 h-11 border-brand-600! text-brand-700! hover:bg-brand-100! font-bold cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setStep(1)} className="btn-secondary w-1/2 h-[50px] text-[15px]">
                       Voltar
-                    </Button>
-                    <Button
-                      variant="contained"
+                    </button>
+                    <button
                       type="button"
                       onClick={handleRequestVerificationCode}
                       disabled={isSendingCode}
-                      className="w-1/2 h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md"
+                      className="btn-primary w-1/2 h-[50px] text-base"
                     >
                       {isSendingCode ? "Enviando..." : "Avançar"}
-                    </Button>
+                    </button>
                   </div>
                 </motion.div>
               )}
@@ -537,7 +513,7 @@ export default function Register() {
                   </div>
 
                   <h3 className="text-lg font-bold text-[var(--text)] mb-1">
-                    Confirme seu E-mail
+                    Confirme seu e-mail
                   </h3>
                   <p className="text-xs text-[var(--muted)] mb-3">
                     Enviamos um código de 6 dígitos para{" "}
@@ -583,20 +559,19 @@ export default function Register() {
                           value={digit}
                           onChange={(e) => handleCodeChange(index, e.target.value)}
                           onKeyDown={(e) => handleKeyDown(index, e)}
-                          className="w-12 h-13 text-center text-xl font-bold bg-[var(--input)] text-[var(--text)] border-2 border-[var(--input-border)] rounded-xl focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30 focus:outline-none transition font-mono"
+                          className="input w-12! h-14! px-0! text-center text-xl font-bold font-mono"
                           autoFocus={index === 0}
                         />
                       ))}
                     </div>
 
-                    <Button
-                      variant="contained"
+                    <button
                       type="submit"
                       disabled={isLoading || verificationCode.join("").length !== 6 || timeLeft === 0}
-                      className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer disabled:opacity-50 shadow-md mb-3 transition"
+                      className="btn-primary w-full h-[50px] text-base mb-3"
                     >
-                      {isLoading ? "Validando e Cadastrando..." : "Confirmar e Criar Organização"}
-                    </Button>
+                      {isLoading ? "Validando e cadastrando..." : "Confirmar e criar organização"}
+                    </button>
 
                     <div className="flex justify-between items-center text-xs">
                       <button
@@ -625,18 +600,6 @@ export default function Register() {
               )}
             </AnimatePresence>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-1 mt-4">
-          <p className="SubTitulo mb-0!">Já tem alguma organização cadastrada?</p>
-          <Link
-            href="/"
-            className="text-[var(--accent)] font-bold hover:opacity-80 text-base md:text-xl"
-          >
-            Entrar na conta
-          </Link>
-        </div>
-      </div>
-    </div>
+    </AuthCard>
   );
 }

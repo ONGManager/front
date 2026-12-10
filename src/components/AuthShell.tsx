@@ -63,3 +63,33 @@ export default function AuthShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+interface AuthCardProps {
+  title: string;
+  subtitle?: ReactNode;
+  children: ReactNode;
+  /** Texto/links abaixo do card (ex.: "Lembrou sua senha? Entrar"). */
+  footer?: ReactNode;
+  maxWidth?: number;
+}
+
+/** Card padrão das telas públicas, já dentro do AuthShell. */
+export function AuthCard({ title, subtitle, children, footer, maxWidth = 420 }: AuthCardProps) {
+  return (
+    <AuthShell>
+      <div className="w-full" style={{ maxWidth }}>
+        <div className="lg:hidden flex justify-center mb-6">
+          <LogoSocialElo size={44} withWordmark className="text-[var(--text)]" />
+        </div>
+        <div className="card p-8 md:p-10 shadow-[0_12px_40px_rgba(15,61,58,0.08)] flex flex-col gap-5">
+          <div>
+            <h2 className="text-[28px] font-extrabold tracking-tight text-[var(--text)]">{title}</h2>
+            {subtitle && <p className="text-[15px] text-[var(--muted)] mt-1 leading-relaxed">{subtitle}</p>}
+          </div>
+          {children}
+        </div>
+        {footer && <div className="mt-5 text-center text-[14px] text-[var(--muted)]">{footer}</div>}
+      </div>
+    </AuthShell>
+  );
+}

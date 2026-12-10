@@ -33,6 +33,8 @@ import {
 import { getOngApi } from "@/src/services/ongService";
 import TemplateSelector from "@/src/components/landing-templates/TemplateSelector";
 import TemplateRenderer from "@/src/components/landing-templates/TemplateRenderer";
+import PageHeader from "@/src/components/PageHeader";
+import { IconPlus } from "@/src/components/icons";
 
 const COLOR_PRESETS = [
   { name: "Petróleo SocialElo", hex: "#0F766E" },
@@ -562,30 +564,18 @@ export default function EventsPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Topo / Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-[var(--text)] tracking-tight">
-            Eventos da Organização
-          </h1>
-          <p className="text-sm text-[var(--muted)] mt-1">
-            Cadastre eventos, acompanhe a cota de ingressos e compartilhe links de convite públicos.
-          </p>
-        </div>
-
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-sm shadow-sm hover:shadow-md active:scale-95 transition-all cursor-pointer"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Novo Evento</span>
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title="Eventos"
+        subtitle="Cadastre eventos, acompanhe a cota de ingressos e compartilhe links de convite públicos."
+        actions={
+          isAdmin && (
+            <button type="button" onClick={handleOpenCreateModal} className="btn-primary">
+              <IconPlus className="w-4 h-4" />
+              Novo evento
+            </button>
+          )
+        }
+      />
 
       {/* Cards de Métricas / KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

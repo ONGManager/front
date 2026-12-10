@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getMeApi, updateProfileApi } from "@/src/services/authService";
 import { getOngApi, getMyOngsApi } from "@/src/services/ongService";
 import { aplicarMascaraCNPJ } from "@/schema";
 import LoadingScreen from "@/src/components/LoadingScreen";
-import editProfileIcon from "../../../assets/editprofile.svg";
+import PageHeader from "@/src/components/PageHeader";
+import PasswordInput from "@/src/components/PasswordInput";
+import { IconBuilding } from "@/src/components/icons";
 import { toast } from "sonner";
 
 interface UserInfo {
@@ -174,160 +175,148 @@ export default function Profile() {
     return <LoadingScreen text="Carregando perfil..." />;
   }
 
+  const initials = formData.name
+    ? formData.name
+        .split(" ")
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : "U";
+
+  const label = "text-sm font-semibold text-[var(--text)] block mb-2";
+  const readOnlyInput = "input bg-[var(--table-head)]! text-[var(--muted)]! cursor-not-allowed";
+
   return (
-    <div className="p-1 md:p-4 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text)]">Perfil do Usuário</h1>
-          <p className="text-sm text-[var(--muted)] mt-1">
-            Atualize seus dados pessoais, contato e senha em um só lugar.
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="bg-[var(--accent-soft)] px-4 py-2 rounded-lg text-[var(--accent)] hover:bg-[var(--surface-hover)] cursor-pointer text-sm font-medium transition-colors"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className={`px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors ${
-              saving
-                ? "bg-[var(--accent-muted)] cursor-not-allowed"
-                : "bg-brand-600 hover:bg-brand-700 cursor-pointer"
-            }`}
-          >
-            {saving ? "Salvando..." : "Salvar Alterações"}
-          </button>
-        </div>
-      </div>
+    <div className="max-w-6xl">
+      <PageHeader
+        title="Meu perfil"
+        subtitle="Atualize seus dados pessoais, contato e senha em um só lugar."
+        actions={
+          <>
+            <button type="button" onClick={handleCancel} className="btn-secondary">
+              Cancelar
+            </button>
+            <button type="button" onClick={handleSave} disabled={saving} className="btn-primary">
+              {saving ? "Salvando..." : "Salvar alterações"}
+            </button>
+          </>
+        }
+      />
 
       {statusMessage ? (
-        <div className="mt-4 rounded-xl border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)]">
+        <div className="mb-5 rounded-xl border border-[var(--card-border)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--text)]">
           {statusMessage}
         </div>
       ) : null}
 
-      <div className="flex flex-col lg:flex-row gap-6 mt-6">
-        <div className="flex-1 bg-[var(--card)] border-2 border-[var(--surface-border)] rounded-xl p-6 shadow-xs">
-          <div className="flex items-center gap-3 pb-6 border-b border-[var(--surface-border)] mb-6">
-            <Image src={editProfileIcon} alt="Editar Perfil" width={28} height={28} />
-            <h2 className="text-[var(--text)] font-bold text-xl md:text-2xl">Dados Pessoais</h2>
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-6">
-            <div className="hidden md:flex bg-[var(--bg)] border-2 border-[var(--surface-border)] rounded-xl w-36 h-36 shrink-0 items-center justify-center text-brand-600 font-bold text-3xl">
-              {formData.name
-                ? formData.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()
-                : "U"}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start">
+        <div className="flex flex-col gap-5">
+          <section className="card overflow-hidden">
+            <div className="flex items-center gap-4 px-6 py-5 border-b border-[var(--card-border)]">
+              <span className="w-16 h-16 rounded-2xl bg-brand-600 dark:bg-brand-500 text-white dark:text-[#04201d] font-extrabold text-xl flex items-center justify-center shrink-0">
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-extrabold text-[var(--text)] truncate">{formData.name || "Seu nome"}</p>
+                <p className="text-[13px] text-[var(--muted)] truncate">{formData.email}</p>
+                <span className="inline-flex mt-1.5 text-[12px] font-semibold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 px-2.5 py-0.5 rounded-full">
+                  {getRoleLabel(formData.role)}
+                </span>
+              </div>
             </div>
 
-            <div className="flex-1">
-              <div className="flex flex-col gap-4">
-                <div>
-                  <span className="text-sm font-medium text-[var(--text)] block mb-1">Nome Completo</span>
+            <div className="p-6">
+              <h2 className="text-[15px] font-bold text-[var(--text)] mb-4">Dados pessoais</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label className="md:col-span-2">
+                  <span className={label}>Nome completo</span>
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => handleFormChange("name", e.target.value)}
-                    className="w-full max-w-[384px] h-10 bg-[var(--input)] text-[var(--text)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] focus:border-transparent hover:border-[var(--input-hover)] transition-colors"
+                    className="input"
                   />
-                </div>
-                <div>
-                  <span className="text-sm font-medium text-[var(--text)] block mb-1">Email</span>
+                </label>
+                <label>
+                  <span className={label}>E-mail</span>
                   <input
                     type="email"
                     value={formData.email}
                     onChange={(e) => handleFormChange("email", e.target.value)}
-                    className="w-full max-w-[384px] h-10 bg-[var(--input)] text-[var(--text)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] focus:border-transparent hover:border-[var(--input-hover)] transition-colors"
+                    className="input"
                   />
-                </div>
-                <div>
-                  <span className="text-sm font-medium text-[var(--text)] block mb-1">Telefone / WhatsApp</span>
+                </label>
+                <label>
+                  <span className={label}>Telefone / WhatsApp</span>
                   <input
                     type="tel"
                     placeholder="(00) 00000-0000"
                     value={formData.phone}
                     onChange={handlePhoneChange}
-                    className="w-full max-w-[384px] h-10 bg-[var(--input)] text-[var(--text)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] focus:border-transparent hover:border-[var(--input-hover)] transition-colors"
+                    className="input"
                   />
-                </div>
-                <div>
-                  <span className="text-sm font-medium text-[var(--text)] block mb-1">Cargo na organização</span>
-                  <input
-                    type="text"
-                    value={getRoleLabel(formData.role)}
-                    readOnly
-                    disabled
-                    className="w-full max-w-[384px] h-10 bg-[var(--surface-hover)] text-[var(--muted)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 cursor-not-allowed opacity-80"
-                  />
-                </div>
-                <div className="pt-2 border-t border-[var(--surface-border)]">
-                  <span className="text-sm font-semibold text-[var(--text)] block mb-2">Alterar Senha</span>
-                  <div className="space-y-3">
-                    <div>
-                      <span className="text-xs text-[var(--muted)] block mb-1">Senha Atual</span>
-                      <input
-                        type="password"
-                        value={formData.oldPassword}
-                        onChange={(e) => handleFormChange("oldPassword", e.target.value)}
-                        placeholder="Digite sua senha atual"
-                        className="w-full max-w-[384px] h-10 bg-[var(--input)] text-[var(--text)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] focus:border-transparent hover:border-[var(--input-hover)] transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <span className="text-xs text-[var(--muted)] block mb-1">Nova Senha</span>
-                      <input
-                        type="password"
-                        value={formData.newPassword}
-                        onChange={(e) => handleFormChange("newPassword", e.target.value)}
-                        placeholder="Digite a nova senha"
-                        className="w-full max-w-[384px] h-10 bg-[var(--input)] text-[var(--text)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] focus:border-transparent hover:border-[var(--input-hover)] transition-colors"
-                      />
-                    </div>
-                  </div>
-                </div>
+                </label>
               </div>
             </div>
-          </div>
+          </section>
+
+          <section className="card p-6">
+            <h2 className="text-[15px] font-bold text-[var(--text)]">Alterar senha</h2>
+            <p className="text-[13px] text-[var(--muted)] mt-0.5 mb-4">
+              Deixe em branco para manter a senha atual.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label>
+                <span className={label}>Senha atual</span>
+                <PasswordInput
+                  value={formData.oldPassword}
+                  onChange={(e) => handleFormChange("oldPassword", e.target.value)}
+                  placeholder="Digite sua senha atual"
+                  autoComplete="current-password"
+                />
+              </label>
+              <label>
+                <span className={label}>Nova senha</span>
+                <PasswordInput
+                  value={formData.newPassword}
+                  onChange={(e) => handleFormChange("newPassword", e.target.value)}
+                  placeholder="Digite a nova senha"
+                  autoComplete="new-password"
+                />
+              </label>
+            </div>
+          </section>
         </div>
 
-        <div className="bg-[var(--card)] border-2 border-[var(--surface-border)] rounded-xl p-6 lg:w-[400px] shrink-0 h-fit shadow-xs">
-          <div className="pb-6 border-b border-[var(--surface-border)] mb-6">
-            <h2 className="text-[var(--text)] font-bold text-xl md:text-2xl">Instituição</h2>
+        <section className="card p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <span className="w-10 h-10 rounded-xl bg-coral-50 dark:bg-coral-950/40 text-coral-600 dark:text-coral-400 flex items-center justify-center">
+              <IconBuilding className="w-5 h-5" />
+            </span>
+            <h2 className="text-[15px] font-bold text-[var(--text)]">Organização</h2>
           </div>
           <div className="flex flex-col gap-4">
-            <div>
-              <span className="text-sm font-medium text-[var(--text)] block mb-1">Nome da organização</span>
-              <input
-                type="text"
-                value={formData.ongName}
-                readOnly
-                disabled
-                className="w-full max-w-[384px] h-10 bg-[var(--surface-hover)] text-[var(--muted)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 cursor-not-allowed opacity-80"
-              />
-            </div>
-            <div>
-              <span className="text-sm font-medium text-[var(--text)] block mb-1">CNPJ da organização</span>
+            <label>
+              <span className={label}>Nome</span>
+              <input type="text" value={formData.ongName} readOnly disabled className={readOnlyInput} />
+            </label>
+            <label>
+              <span className={label}>CNPJ</span>
               <input
                 type="text"
                 value={formData.cnpj || "Não cadastrado"}
                 readOnly
                 disabled
-                className="w-full max-w-[384px] h-10 bg-[var(--surface-hover)] text-[var(--text)] rounded-md border-2 border-[var(--surface-border)] px-3 py-2 cursor-not-allowed opacity-90 font-medium"
+                className={readOnlyInput}
               />
-            </div>
+            </label>
+            <label>
+              <span className={label}>Seu cargo</span>
+              <input type="text" value={getRoleLabel(formData.role)} readOnly disabled className={readOnlyInput} />
+            </label>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Button, CircularProgress } from "@mui/material";
-import Link from "next/link";
+import { AuthCard } from "@/src/components/AuthShell";
+import LoadingScreen from "@/src/components/LoadingScreen";
 import { toast } from "sonner";
 import { getInviteDetailsApi, acceptInviteApi } from "@/src/services/ongService";
 import { getMeApi } from "@/src/services/authService";
@@ -83,150 +83,90 @@ function JoinContent() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg)] px-4">
-        <div className="flex flex-col items-center gap-3">
-          <CircularProgress size={36} sx={{ color: "var(--accent)" }} />
-          <p className="text-sm text-[var(--muted)]">Verificando convite...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen text="Verificando convite..." />;
   }
 
   if (errorMessage || !inviteData) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg)] px-4">
-        <div className="w-full max-w-md bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-xl p-8 text-center space-y-5">
-          <div className="w-14 h-14 mx-auto rounded-full bg-red-100 dark:bg-red-950/50 text-red-600 flex items-center justify-center">
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[var(--text)]">Convite Inválido</h1>
-            <p className="text-sm text-[var(--muted)] mt-2">
-              {errorMessage || "O link acessado é inválido ou expirou."}
-            </p>
-          </div>
-          <Button
-            variant="contained"
-            onClick={() => router.push("/")}
-            className="w-full bg-brand-600! hover:bg-brand-700! text-white normal-case font-semibold py-2.5 rounded-lg"
-          >
-            Ir para a Página Inicial
-          </Button>
-        </div>
-      </div>
+      <AuthCard
+        title="Convite inválido"
+        subtitle={errorMessage || "O link acessado é inválido ou expirou. Peça um novo convite à organização."}
+      >
+        <button type="button" onClick={() => router.push("/")} className="btn-primary w-full h-[50px] text-base">
+          Ir para o login
+        </button>
+      </AuthCard>
     );
   }
 
+  const initials = inviteData.ong.name
+    .split(" ")
+    .filter((w) => w.length > 2)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+  const redirect = encodeURIComponent(`/join?token=${token}`);
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg)] px-4 py-12">
-      <div className="w-full max-w-lg bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl overflow-hidden">
-        {/* Banner superior com gradiente */}
-        <div className="bg-gradient-to-r from-brand-600 via-brand-700 to-brand-800 px-8 py-8 text-white text-center relative">
-          <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-medium mb-3">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-            <span>Convite Oficial</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Você foi convidado!
-          </h1>
-          <p className="text-brand-100 text-xs sm:text-sm mt-1 max-w-sm mx-auto">
-            Faça parte da equipe e colabore com causas que impactam o mundo.
+    <AuthCard
+      title="Você foi convidado!"
+      subtitle="Faça parte da equipe e colabore com quem transforma."
+      maxWidth={460}
+    >
+      <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--table-head)] p-5 flex items-start gap-4">
+        <span className="w-12 h-12 rounded-xl bg-coral-500 text-white font-extrabold flex items-center justify-center shrink-0">
+          {initials || inviteData.ong.name.slice(0, 2).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="font-bold text-[17px] text-[var(--text)]">{inviteData.ong.name}</p>
+          <p className="text-[13px] text-[var(--muted)] mt-0.5 line-clamp-3">
+            {inviteData.ong.description || "Organização do terceiro setor"}
           </p>
-        </div>
-
-        {/* Detalhes da organização e Ações */}
-        <div className="p-8 space-y-6">
-          <div className="bg-[var(--surface-hover)] border border-[var(--surface-border)] rounded-xl p-5 text-center">
-            <div className="w-12 h-12 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 font-bold text-lg mx-auto mb-3 flex items-center justify-center border border-brand-200 dark:border-brand-800">
-              {inviteData.ong.name
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()}
-            </div>
-            <h2 className="text-lg font-bold text-[var(--text)]">
-              {inviteData.ong.name}
-            </h2>
-            {inviteData.ong.description ? (
-              <p className="text-xs text-[var(--muted)] mt-1 max-w-md mx-auto line-clamp-3">
-                {inviteData.ong.description}
-              </p>
-            ) : (
-              <p className="text-xs text-[var(--muted)] mt-1">
-                Organização sem fins lucrativos
-              </p>
-            )}
-            <div className="mt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400 bg-brand-100/60 dark:bg-brand-950/50 px-2.5 py-1 rounded-md border border-brand-200 dark:border-brand-800">
-                Função: Voluntário
-              </span>
-            </div>
-          </div>
-
-          {currentUser ? (
-            <div className="space-y-4">
-              <div className="text-center text-xs text-[var(--muted)]">
-                Conectado como <strong className="text-[var(--text)]">{currentUser.name}</strong> ({currentUser.email})
-              </div>
-              <Button
-                variant="contained"
-                onClick={handleAcceptInvite}
-                disabled={accepting}
-                className="w-full bg-brand-600! hover:bg-brand-700! text-white normal-case font-semibold py-3 rounded-lg shadow-md transition-all text-sm"
-              >
-                {accepting ? (
-                  <div className="flex items-center justify-center gap-2">
-                    <CircularProgress size={18} sx={{ color: "#fff" }} />
-                    <span>Aceitando convite...</span>
-                  </div>
-                ) : (
-                  "Aceitar Convite e Entrar na Organização"
-                )}
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-xs text-center text-[var(--muted)]">
-                Para aceitar o convite, faça login com sua conta existente ou crie uma conta gratuita.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button
-                  variant="contained"
-                  onClick={() => router.push(`/?redirect=${encodeURIComponent(`/join?token=${token}`)}`)}
-                  className="flex-1 bg-brand-600! hover:bg-brand-700! text-white normal-case font-semibold py-2.5 rounded-lg"
-                >
-                  Fazer Login
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => router.push(`/register?redirect=${encodeURIComponent(`/join?token=${token}`)}`)}
-                  className="flex-1 border-brand-600! text-brand-600! hover:bg-brand-50! dark:hover:bg-brand-950/30! normal-case font-semibold py-2.5 rounded-lg"
-                >
-                  Criar Conta
-                </Button>
-              </div>
-            </div>
-          )}
+          <span className="inline-flex mt-3 text-[12px] font-semibold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 border border-brand-200/70 dark:border-brand-800/50 px-2.5 py-1 rounded-full">
+            Função: Voluntário
+          </span>
         </div>
       </div>
-    </div>
+
+      {currentUser ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-[13px] text-center text-[var(--muted)]">
+            Conectado como <strong className="text-[var(--text)]">{currentUser.name}</strong> ({currentUser.email})
+          </p>
+          <button
+            type="button"
+            onClick={handleAcceptInvite}
+            disabled={accepting}
+            className="btn-primary w-full h-[50px] text-base"
+          >
+            {accepting ? "Aceitando convite..." : "Aceitar convite e entrar"}
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <p className="text-[13px] text-center text-[var(--muted)]">
+            Para aceitar, entre com sua conta ou crie uma conta gratuita.
+          </p>
+          <button type="button" onClick={() => router.push(`/?redirect=${redirect}`)} className="btn-primary w-full h-[50px] text-base">
+            Entrar na minha conta
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push(`/register?redirect=${redirect}`)}
+            className="btn-secondary w-full h-[50px] text-[15px]"
+          >
+            Criar conta
+          </button>
+        </div>
+      )}
+    </AuthCard>
   );
 }
 
 export default function JoinPage() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[var(--bg)]">
-          <CircularProgress size={36} sx={{ color: "var(--accent)" }} />
-        </div>
-      }
+fallback={<LoadingScreen text="Verificando convite..." />}
     >
       <JoinContent />
     </Suspense>

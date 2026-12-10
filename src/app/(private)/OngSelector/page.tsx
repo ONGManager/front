@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import LoginPadrao from "../../../components/Login";
-import Button from "@mui/material/Button";
+import AuthShell from "@/src/components/AuthShell";
+import LogoSocialElo from "@/src/components/LogoSocialElo";
+import { IconBuilding, IconPlus } from "@/src/components/icons";
 import { getMyOngsApi, createOngApi } from "../../../services/ongService";
 import { toast } from "sonner";
 import { aplicarMascaraCNPJ } from "@/schema";
@@ -98,6 +99,17 @@ export default function OngSelector() {
     }
   };
 
+  const roleLabel = (role: string) =>
+    role === "admin" ? "Administrador" : role === "finance_manager" ? "Gestor Financeiro" : "Voluntário";
+
+  const initials = (name: string) =>
+    name
+      .split(" ")
+      .filter((w) => w.length > 2)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join("") || name.slice(0, 2).toUpperCase();
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -107,78 +119,92 @@ export default function OngSelector() {
   }
 
   return (
-    <div className="min-h-screen align-middle flex flex-col justify-center items-center px-4 py-8 relative">
-      <div className="w-full max-w-[420px]">
-        <LoginPadrao
-          Titulo="Escolha a sua organização"
-          Subtitulo="Selecione qual você quer gerenciar ou crie uma nova!"
-        />
+    <AuthShell>
+      <div className="w-full max-w-[460px]">
+        <div className="lg:hidden flex justify-center mb-6">
+          <LogoSocialElo size={44} withWordmark className="text-[var(--text)]" />
+        </div>
 
-        <div className="flex flex-col items-center justify-center mt-4 mb-4 mx-auto w-full min-h-[200px] bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl p-6 md:p-8">
+        <div className="card p-8 md:p-10 shadow-[0_12px_40px_rgba(15,61,58,0.08)] flex flex-col gap-5">
+          <div>
+            <h2 className="text-[28px] font-extrabold tracking-tight text-[var(--text)]">Escolha a organização</h2>
+            <p className="text-[15px] text-[var(--muted)] mt-1">
+              {ongs.length === 0
+                ? "Você ainda não faz parte de nenhuma organização."
+                : "Selecione qual você quer gerenciar agora."}
+            </p>
+          </div>
+
           {ongs.length === 0 ? (
-            <div className="text-center w-full">
-              <div className="w-12 h-12 rounded-full bg-brand-100 text-brand-600 mx-auto flex items-center justify-center mb-3">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
+            <div className="rounded-2xl border border-dashed border-[var(--card-border)] p-6 text-center">
+              <span className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 mx-auto flex items-center justify-center mb-3">
+                <IconBuilding className="w-6 h-6" />
+              </span>
               <p className="text-[var(--text)] font-semibold mb-1">Nenhuma organização vinculada</p>
-              <p className="text-[var(--muted)] mb-5 text-sm">
-                Você ainda não faz parte de nenhuma organização. Crie sua primeira organização agora mesmo!
+              <p className="text-[var(--muted)] text-sm">
+                Crie a sua primeira organização ou peça um convite à sua equipe.
               </p>
-              <Button
-                variant="contained"
-                onClick={() => setIsModalOpen(true)}
-                className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer shadow-lg shadow-brand-600/30"
-              >
-                + Criar minha organização
-              </Button>
             </div>
           ) : (
-            <>
-              <div className="w-full">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-[var(--text)] text-sm font-medium">
-                    Selecione a organização
-                  </span>
-                  <span className="text-xs text-[var(--muted)]">
-                    {ongs.length} {ongs.length === 1 ? "disponível" : "disponíveis"}
-                  </span>
-                </div>
-                <select
-                  value={selectedOng}
-                  onChange={(e) => setSelectedOng(e.target.value)}
-                  className="w-full h-11 bg-[var(--input)] border-2 border-[var(--input-border)] text-[var(--text)] rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent hover:border-brand-300 mb-5 cursor-pointer text-sm font-medium transition"
-                >
-                  <option value="">-- Selecione uma organização --</option>
-                  {ongs.map((ong) => (
-                    <option key={ong.id} value={ong.id}>
-                      {ong.name} ({ong.role === "admin" ? "Administrador" : ong.role === "finance_manager" ? "Gestor Financeiro" : "Voluntário"})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="w-full space-y-3">
-                <Button
-                  variant="contained"
-                  onClick={handleEnter}
-                  disabled={!selectedOng}
-                  className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition"
-                >
-                  Acessar Painel
-                </Button>
-
-                <Button
-                  variant="outlined"
-                  onClick={() => setIsModalOpen(true)}
-                  className="w-full h-10 border-dashed border-2 border-brand-400! text-brand-700! hover:bg-brand-50! dark:hover:bg-brand-950/30 font-semibold cursor-pointer text-sm transition"
-                >
-                  + Cadastrar Nova Organização
-                </Button>
-              </div>
-            </>
+            <ul className="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto -mx-1 px-1">
+              {ongs.map((ong) => {
+                const active = selectedOng === ong.id;
+                return (
+                  <li key={ong.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOng(ong.id)}
+                      onDoubleClick={() => {
+                        setSelectedOng(ong.id);
+                        localStorage.setItem("selectedOngId", ong.id);
+                        router.push("/dashboard");
+                      }}
+                      className={`w-full flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+                        active
+                          ? "border-brand-500 bg-brand-50 dark:bg-brand-950/30 ring-2 ring-brand-500/20"
+                          : "border-[var(--card-border)] hover:border-brand-300 hover:bg-[var(--surface-hover)]"
+                      }`}
+                    >
+                      <span className="w-11 h-11 rounded-xl bg-coral-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                        {initials(ong.name)}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-bold text-[var(--text)] truncate">{ong.name}</span>
+                        <span className="block text-[13px] text-[var(--muted)]">{roleLabel(ong.role)}</span>
+                      </span>
+                      <span
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                          active ? "border-brand-600 dark:border-brand-400" : "border-[var(--card-border)]"
+                        }`}
+                      >
+                        {active && <span className="w-2.5 h-2.5 rounded-full bg-brand-600 dark:bg-brand-400" />}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
+
+          {ongs.length > 0 && (
+            <button
+              type="button"
+              onClick={handleEnter}
+              disabled={!selectedOng}
+              className="btn-primary w-full h-[50px] text-base"
+            >
+              Acessar painel
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className={`${ongs.length === 0 ? "btn-primary" : "btn-secondary"} w-full h-[50px] text-[15px]`}
+          >
+            <IconPlus className="w-[18px] h-[18px]" />
+            {ongs.length === 0 ? "Criar minha organização" : "Cadastrar nova organização"}
+          </button>
         </div>
       </div>
 
@@ -273,6 +299,6 @@ export default function OngSelector() {
           </ModalFooter>
         </form>
       </Modal>
-    </div>
+    </AuthShell>
   );
 }

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button, CircularProgress } from "@mui/material";
 import { toast } from "sonner";
-import LoginPadrao from "../../../components/Login";
+import { AuthCard } from "@/src/components/AuthShell";
+import { IconMail } from "@/src/components/icons";
 import { forgotPasswordApi } from "../../../services/authService";
 
 export default function ForgotPassword() {
@@ -37,103 +37,67 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen align-middle flex flex-col justify-center items-center px-4 py-8">
-      <div className="w-full max-w-[420px]">
-        <LoginPadrao
-          Titulo="Esqueceu sua senha?"
-          Subtitulo={
-            isSubmitted
-              ? "Verifique sua caixa de entrada e siga as instruções enviadas."
-              : "Sem problemas. Informe o e-mail cadastrado e enviaremos as instruções para redefinir sua senha."
-          }
-        />
-
-        <div className="flex flex-col items-center justify-center mt-6 mb-4 mx-auto w-full h-auto bg-[var(--surface)] border border-[var(--card-border)] rounded-2xl shadow-2xl p-6 md:p-8">
-          {isSubmitted ? (
-            <div className="w-full text-center space-y-4 py-2">
-              <div className="w-14 h-14 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                <svg
-                  className="w-8 h-8"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-[var(--text)]">
-                E-mail enviado!
-              </h3>
-              <p className="text-sm text-[var(--muted)] leading-relaxed">
-                Se o e-mail <strong className="text-[var(--text)]">{email}</strong> estiver cadastrado na plataforma, você receberá um link com validade de 1 hora para cadastrar uma nova senha.
-              </p>
-              <div className="pt-2">
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    setIsSubmitted(false);
-                    setEmail("");
-                  }}
-                  className="w-full border-brand-600! text-brand-600! hover:bg-brand-50! dark:hover:bg-brand-950/30"
-                >
-                  Tentar com outro e-mail
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="w-full">
-              <div className="w-full">
-                <label className="block text-start text-[var(--text)] text-sm font-medium mb-1.5">
-                  E-mail cadastrado
-                </label>
-                <div className="flex flex-col my-1 mb-6 w-full">
-                  <input
-                    type="email"
-                    placeholder="Digite seu e-mail"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    disabled={isSubmitting}
-                    className="w-full h-11 bg-[var(--input)] border-2 border-[var(--input-border)] text-[var(--text)] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--input-ring)] focus:border-transparent hover:border-[var(--input-hover)] transition-colors text-sm"
-                  />
-                </div>
-              </div>
-
-              <Button
-                variant="contained"
-                color="primary"
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full h-11 bg-brand-600! hover:bg-brand-700! text-white font-medium cursor-pointer shadow-md disabled:opacity-60"
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <CircularProgress size={18} color="inherit" />
-                    Enviando link...
-                  </span>
-                ) : (
-                  "Enviar link de Recuperação"
-                )}
-              </Button>
-            </form>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-1.5 mt-4">
-          <p className="SubTitulo mb-0!">Lembrou sua senha?</p>
-          <Link
-            href="/"
-            className="text-base text-[var(--accent)] font-bold hover:opacity-80 transition-opacity"
-          >
+    <AuthCard
+      title={isSubmitted ? "Confira seu e-mail" : "Esqueceu sua senha?"}
+      subtitle={
+        isSubmitted
+          ? undefined
+          : "Informe o e-mail cadastrado e enviaremos um link para você criar uma nova senha."
+      }
+      footer={
+        <>
+          Lembrou sua senha?{" "}
+          <Link href="/" className="font-bold text-[var(--accent)] hover:opacity-80">
             Entrar na conta
           </Link>
+        </>
+      }
+    >
+      {isSubmitted ? (
+        <div className="flex flex-col gap-5">
+          <div className="flex items-start gap-3.5 rounded-2xl bg-brand-50 dark:bg-brand-950/30 border border-brand-200/60 dark:border-brand-800/40 p-4">
+            <span className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+              <IconMail className="w-5 h-5" />
+            </span>
+            <p className="text-sm text-[var(--text)] leading-relaxed">
+              Se <strong>{email}</strong> estiver cadastrado, você receberá um link válido por 1 hora para cadastrar
+              uma nova senha.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setIsSubmitted(false);
+              setEmail("");
+            }}
+            className="btn-secondary w-full h-[50px] text-[15px]"
+          >
+            Tentar com outro e-mail
+          </button>
         </div>
-      </div>
-    </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <label className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-[var(--text)]">E-mail cadastrado</span>
+            <span className="relative">
+              <IconMail className="w-[18px] h-[18px] absolute left-4 top-1/2 -translate-y-1/2 text-brand-600 dark:text-brand-400" />
+              <input
+                type="email"
+                placeholder="voce@organizacao.org.br"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={isSubmitting}
+                autoComplete="email"
+                className="input has-icon"
+              />
+            </span>
+          </label>
+          <button type="submit" disabled={isSubmitting} className="btn-primary w-full h-[50px] text-base">
+            {isSubmitting ? "Enviando link..." : "Enviar link de recuperação"}
+          </button>
+        </form>
+      )}
+    </AuthCard>
   );
 }
