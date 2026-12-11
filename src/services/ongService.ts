@@ -19,9 +19,21 @@ export async function createOngApi(name: string, description?: string, cnpj?: st
   }
 }
 
-export async function getOngApi(ongId: string) {
+/** Resposta de GET /ong/:id (campos que o front usa). */
+export interface OngDetails {
+  id: string;
+  name: string;
+  cnpj: string | null;
+  description: string | null;
+  userRole: OrgRole;
+  isSuperAdmin: boolean;
+  isManager: boolean;
+  permissions: RolePermissions;
+}
+
+export async function getOngApi(ongId: string): Promise<OngDetails> {
   try {
-    const { data } = await api.get(`/ong/${ongId}`);
+    const { data } = await api.get<OngDetails>(`/ong/${ongId}`);
     return data;
   } catch (error) {
     throw new Error(getApiErrorMessage(error, "Erro ao buscar organização"));

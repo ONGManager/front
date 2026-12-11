@@ -10,7 +10,6 @@ import {
   type FinancialSummary,
 } from "@/src/services/financialService";
 import CategoryManager from "@/src/components/CategoryManager";
-import { accessFrom, NO_ACCESS, type OngAccess } from "@/src/lib/access";
 import { Field, Select, DatePicker } from "@/src/components/form";
 import {
   Modal,
@@ -20,7 +19,7 @@ import {
   ModalButton,
   ConfirmModal,
 } from "@/src/components/Modal";
-import { getOngApi } from "@/src/services/ongService";
+import { useOng } from "@/src/hooks/useOng";
 import PageHeader from "@/src/components/PageHeader";
 import { IconArrowDownLeft, IconArrowUpRight, IconEdit, IconFileDown, IconPlus, IconTrash } from "@/src/components/icons";
 import { toast } from "sonner";
@@ -47,7 +46,7 @@ export default function Bill() {
   >("all");
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [ongId, setOngId] = useState<string>("");
-  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
+  const { access } = useOng();
   const [categories, setCategories] = useState<FinancialCategory[]>([]);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
@@ -123,13 +122,10 @@ export default function Bill() {
     loadData(storedOngId);
   }, [router, loadData]);
 
-  // Permissões do cargo e categorias da organização
+  // Categorias da organização (as permissões do cargo vêm do layout, via useOng)
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) return;
-    getOngApi(storedOngId)
-      .then((ongData) => setAccess(accessFrom(ongData)))
-      .catch(() => setAccess(NO_ACCESS));
     categoryService
       .list(storedOngId)
       .then(setCategories)

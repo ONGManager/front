@@ -12,7 +12,6 @@ import {
   ModalButton,
   ConfirmModal,
 } from "@/src/components/Modal";
-import { accessFrom, NO_ACCESS, type OngAccess } from "@/src/lib/access";
 import { toast } from "sonner";
 import {
   getEventsApi,
@@ -25,7 +24,7 @@ import {
   EventItem,
   EventGuest,
 } from "@/src/services/eventService";
-import { getOngApi } from "@/src/services/ongService";
+import { useOng } from "@/src/hooks/useOng";
 import TemplateSelector from "@/src/components/landing-templates/TemplateSelector";
 import TemplateRenderer from "@/src/components/landing-templates/TemplateRenderer";
 import PageHeader from "@/src/components/PageHeader";
@@ -167,7 +166,7 @@ function MobileDeviceFrame({ children }: { children: React.ReactNode }) {
 export default function EventsPage() {
   const router = useRouter();
   const [ongId, setOngId] = useState<string>("");
-  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
+  const { access } = useOng();
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState<EventItem[]>([]);
 
@@ -226,12 +225,7 @@ export default function EventsPage() {
   const loadInitialData = async (id: string) => {
     try {
       setLoading(true);
-      const [eventsData, ongData] = await Promise.all([
-        getEventsApi(id),
-        getOngApi(id),
-      ]);
-      setEvents(eventsData);
-      setAccess(accessFrom(ongData));
+      setEvents(await getEventsApi(id));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao carregar dados de eventos");
     } finally {

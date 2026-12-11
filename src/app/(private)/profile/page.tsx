@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { getMeApi, updateProfileApi } from "@/src/services/authService";
-import { getOngApi, getMyOngsApi } from "@/src/services/ongService";
 import { aplicarMascaraCNPJ } from "@/schema";
 import LoadingScreen from "@/src/components/LoadingScreen";
 import PageHeader from "@/src/components/PageHeader";
 import PasswordInput from "@/src/components/PasswordInput";
 import { IconBuilding } from "@/src/components/icons";
 import { roleLabel } from "@/src/lib/access";
+import { useOng } from "@/src/hooks/useOng";
 import { toast } from "sonner";
 
 interface UserInfo {
@@ -32,6 +32,7 @@ export default function Profile() {
     newPassword: "",
   });
   const [loading, setLoading] = useState(true);
+  const { ong } = useOng();
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -52,27 +53,15 @@ export default function Profile() {
           }));
         }
 
-        let selectedOngId = typeof window !== "undefined" ? localStorage.getItem("selectedOngId") : null;
-        if (!selectedOngId) {
-          const myOngs = await getMyOngsApi();
-          if (myOngs && myOngs.length > 0) {
-            const firstOngId = myOngs[0].id;
-            selectedOngId = firstOngId;
-            localStorage.setItem("selectedOngId", firstOngId);
-          }
-        }
-
-        if (selectedOngId) {
-          const ongData = await getOngApi(selectedOngId);
-          const rawCnpj = (ongData.cnpj || "").replace(/\D/g, "");
-          const formattedCnpj = rawCnpj ? aplicarMascaraCNPJ(rawCnpj) : (ongData.cnpj || "Não cadastrado");
-          setFormData((prev) => ({
-            ...prev,
-            ongName: ongData.name || "",
-            cnpj: formattedCnpj,
-            role: ongData.isSuperAdmin ? "superadmin" : ongData.userRole || "",
-          }));
-        }
+        // A organização vem do layout (useOng); o cargo dela substitui o papel global do usuário
+        const rawCnpj = (ong.cnpj || "").replace(/\D/g, "");
+        const formattedCnpj = rawCnpj ? aplicarMascaraCNPJ(rawCnpj) : (ong.cnpj || "Não cadastrado");
+        setFormData((prev) => ({
+          ...prev,
+          ongName: ong.name || "",
+          cnpj: formattedCnpj,
+          role: ong.isSuperAdmin ? "superadmin" : ong.userRole || "",
+        }));
       } catch (err) {
         console.error("Erro ao carregar perfil", err);
       } finally {
@@ -81,7 +70,7 @@ export default function Profile() {
     }
 
     loadProfile();
-  }, []);
+  }, [ong]);
 
   const formatPhone = (val: string) => {
     const numbers = val.replace(/\D/g, "").slice(0, 11);

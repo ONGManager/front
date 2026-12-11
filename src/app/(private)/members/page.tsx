@@ -17,7 +17,6 @@ import {
 import { toast } from "sonner";
 import {
   getOngMembersApi,
-  getOngApi,
   createVolunteerApi,
   updateMemberRoleApi,
   inactivateMemberApi,
@@ -27,7 +26,6 @@ import {
   type RolePermissionsMap,
 } from "@/src/services/ongService";
 import {
-  accessFrom,
   roleLabel,
   ROLE_DESCRIPTIONS,
   ROLE_DOT,
@@ -38,6 +36,7 @@ import {
 } from "@/src/lib/access";
 import { getMeApi } from "@/src/services/authService";
 import { validarSenhaForte } from "@/schema";
+import { useOng } from "@/src/hooks/useOng";
 
 interface Member {
   id: string;
@@ -48,6 +47,7 @@ interface Member {
 
 export default function MembersPage() {
   const router = useRouter();
+  const { access: { isManager } } = useOng();
   const [members, setMembers] = useState<Member[]>([]);
   const [ongId, setOngId] = useState<string>("");
   const [currentUserId, setCurrentUserId] = useState<string>("");
@@ -92,10 +92,8 @@ export default function MembersPage() {
   const loadData = useCallback(
     async (targetOngId: string) => {
       try {
-        const ongData = await getOngApi(targetOngId);
-
         // Só gestor (ou admin do sistema) gerencia a equipe
-        if (!accessFrom(ongData).isManager) {
+        if (!isManager) {
           toast.error("Acesso restrito aos gestores da organização");
           router.push("/dashboard");
           return;
@@ -121,7 +119,7 @@ export default function MembersPage() {
         setLoading(false);
       }
     },
-    [router],
+    [router, isManager],
   );
 
   useEffect(() => {

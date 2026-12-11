@@ -11,7 +11,7 @@ import {
   ModalButton,
   ConfirmModal,
 } from "@/src/components/Modal";
-import { accessFrom, NO_ACCESS, roleLabel, ROLE_DOT, type OngAccess } from "@/src/lib/access";
+import { roleLabel, ROLE_DOT } from "@/src/lib/access";
 import { toast } from "sonner";
 import {
   getKanbanTasksApi,
@@ -23,7 +23,8 @@ import {
   KanbanTask,
   KanbanTaskDetails,
 } from "@/src/services/kanbanService";
-import { getOngMembersApi, getOngApi } from "@/src/services/ongService";
+import { getOngMembersApi } from "@/src/services/ongService";
+import { useOng } from "@/src/hooks/useOng";
 import PageHeader from "@/src/components/PageHeader";
 import { IconCheckCircle, IconClock, IconEdit, IconPlus, IconTrash } from "@/src/components/icons";
 
@@ -66,7 +67,7 @@ export default function KanbanPage() {
   const [tasks, setTasks] = useState<KanbanTask[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [ongId, setOngId] = useState<string>("");
-  const [access, setAccess] = useState<OngAccess>(NO_ACCESS);
+  const { access } = useOng();
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
@@ -98,13 +99,11 @@ export default function KanbanPage() {
 
   const loadData = async (ongId: string) => {
     try {
-      const [tasksData, ongData, membersData] = await Promise.all([
+      const [tasksData, membersData] = await Promise.all([
         getKanbanTasksApi(ongId),
-        getOngApi(ongId),
         getOngMembersApi(ongId),
       ]);
       setTasks(tasksData);
-      setAccess(accessFrom(ongData));
       setMembers(membersData);
     } catch {
       toast.error("Erro ao carregar dados");

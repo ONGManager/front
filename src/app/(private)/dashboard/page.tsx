@@ -6,24 +6,15 @@ import Link from "next/link";
 import Highcharts from "highcharts";
 import HighchartsReact from "highcharts-react-official";
 import { toast } from "sonner";
-import { getOngApi, getDashboardStatsApi, DashboardStats } from "@/src/services/ongService";
+import { getDashboardStatsApi, DashboardStats } from "@/src/services/ongService";
 import { getMeApi } from "@/src/services/authService";
 import { financialService, type Financial } from "@/src/services/financialService";
-import { accessFrom, NO_ACCESS, type RolePermissions } from "@/src/lib/access";
 import { getKanbanTasksApi, type KanbanTask } from "@/src/services/kanbanService";
 import { getEventsApi, type EventItem } from "@/src/services/eventService";
 import PageHeader from "@/src/components/PageHeader";
 import { IconClock, IconPlus } from "@/src/components/icons";
 import { useTheme } from "@/src/hooks/useTheme";
-
-interface OngInfo {
-  id: string;
-  name: string;
-  userRole: string;
-  isSuperAdmin?: boolean;
-  isManager?: boolean;
-  permissions?: RolePermissions;
-}
+import { useOng } from "@/src/hooks/useOng";
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const MESES_LONGOS = [
@@ -100,7 +91,7 @@ export default function Dashboard() {
   const router = useRouter();
   const { theme } = useTheme();
   const c = palette[theme];
-  const [ong, setOng] = useState<OngInfo | null>(null);
+  const { ong, access } = useOng();
   const [firstName, setFirstName] = useState("");
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [financials, setFinancials] = useState<Financial[]>([]);
@@ -117,15 +108,13 @@ export default function Dashboard() {
 
     async function loadData() {
       try {
-        const [ongData, statsData, me, fin, taskList, eventList] = await Promise.all([
-          getOngApi(ongId!),
+        const [statsData, me, fin, taskList, eventList] = await Promise.all([
           getDashboardStatsApi(ongId!).catch(() => null),
           getMeApi().catch(() => null),
           financialService.list(ongId!, 0, 100, { orderBy: "date", orderDir: "asc" }).catch(() => null),
           getKanbanTasksApi(ongId!).catch(() => []),
           getEventsApi(ongId!).catch(() => []),
         ]);
-        setOng(ongData);
         setStats(statsData);
         setFirstName((me?.name ?? "").split(" ")[0]);
         setFinancials(fin?.data ?? []);
@@ -244,7 +233,6 @@ export default function Dashboard() {
   };
 
   // O que o cargo vê (definido pelo gestor em Membros > Permissões)
-  const access = ong ? accessFrom(ong) : NO_ACCESS;
   const showFinance = access.permissions.finance !== "none" && !!stats?.financial;
   const showEvents = access.permissions.events !== "none";
   const kpiCols = ["", "xl:grid-cols-1", "xl:grid-cols-2", "xl:grid-cols-3", "xl:grid-cols-4"][
@@ -255,7 +243,7 @@ export default function Dashboard() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title={firstName ? `Olá, ${firstName}` : "Dashboard"}
-        subtitle={`Resumo de ${ong?.name ?? "sua organização"} em ${MESES_LONGOS[hoje.getMonth()]} de ${hoje.getFullYear()}.`}
+        subtitle={`Resumo de ${ong.name} em ${MESES_LONGOS[hoje.getMonth()]} de ${hoje.getFullYear()}.`}
         actions={
           access.permissions.tasksManage ? (
             <Link href="/kanban" className="btn-primary">
