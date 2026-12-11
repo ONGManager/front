@@ -105,7 +105,7 @@ export const LoginSchema = z.object({
         });
       }
     }
-  } catch (error) {
+  } catch {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['email'],

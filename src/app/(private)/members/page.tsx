@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner, Segmented } from "@/src/components/form";
 import PasswordInput from "@/src/components/PasswordInput";
@@ -88,6 +88,42 @@ export default function MembersPage() {
   // Filtro de busca
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Depende só do router: as demais coisas que usa são setters de estado
+  const loadData = useCallback(
+    async (targetOngId: string) => {
+      try {
+        const ongData = await getOngApi(targetOngId);
+
+        // Só gestor (ou admin do sistema) gerencia a equipe
+        if (!accessFrom(ongData).isManager) {
+          toast.error("Acesso restrito aos gestores da organização");
+          router.push("/dashboard");
+          return;
+        }
+
+        const [membersData, meData, perms] = await Promise.all([
+          getOngMembersApi(targetOngId),
+          getMeApi(),
+          getRolePermissionsApi(targetOngId).catch(() => null),
+        ]);
+
+        setMembers(membersData);
+        if (meData?.id) {
+          setCurrentUserId(meData.id);
+        }
+        if (perms) {
+          setSavedPerms(perms);
+          setDraftPerms(perms);
+        }
+      } catch {
+        toast.error("Erro ao carregar dados dos membros");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [router],
+  );
+
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
@@ -96,39 +132,7 @@ export default function MembersPage() {
     }
     setOngId(storedOngId);
     loadData(storedOngId);
-  }, [router]);
-
-  const loadData = async (targetOngId: string) => {
-    try {
-      const ongData = await getOngApi(targetOngId);
-
-      // Só gestor (ou admin do sistema) gerencia a equipe
-      if (!accessFrom(ongData).isManager) {
-        toast.error("Acesso restrito aos gestores da organização");
-        router.push("/dashboard");
-        return;
-      }
-
-      const [membersData, meData, perms] = await Promise.all([
-        getOngMembersApi(targetOngId),
-        getMeApi(),
-        getRolePermissionsApi(targetOngId).catch(() => null),
-      ]);
-
-      setMembers(membersData);
-      if (meData?.id) {
-        setCurrentUserId(meData.id);
-      }
-      if (perms) {
-        setSavedPerms(perms);
-        setDraftPerms(perms);
-      }
-    } catch (err) {
-      toast.error("Erro ao carregar dados dos membros");
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [router, loadData]);
 
   const openVolunteerModal = () => {
     setName("");

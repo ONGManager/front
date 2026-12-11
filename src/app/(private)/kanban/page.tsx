@@ -106,7 +106,7 @@ export default function KanbanPage() {
       setTasks(tasksData);
       setAccess(accessFrom(ongData));
       setMembers(membersData);
-    } catch (err) {
+    } catch {
       toast.error("Erro ao carregar dados");
     } finally {
       setLoading(false);
@@ -219,7 +219,7 @@ export default function KanbanPage() {
       toast.success("Tarefa excluída!");
       setDeleteDialogOpen(false);
       setTaskToDelete(null);
-    } catch (err) {
+    } catch {
       toast.error("Erro ao excluir tarefa");
     } finally {
       setDeleting(false);

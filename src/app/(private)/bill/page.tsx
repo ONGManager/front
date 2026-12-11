@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   financialService,
@@ -84,6 +84,34 @@ export default function Bill() {
     notes: "",
   });
 
+  const currentFilter = useCallback(() => {
+    const filter: { type?: "receita" | "despesa"; status?: "pendente" | "confirmado"; categoryId?: string } = {};
+    if (filterType !== "all") filter.type = filterType;
+    if (filterStatus !== "all") filter.status = filterStatus;
+    if (filterCategory) filter.categoryId = filterCategory;
+    return filter;
+  }, [filterType, filterStatus, filterCategory]);
+
+  // Função única para buscar dados do backend (refeita quando os filtros mudam)
+  const loadData = useCallback(
+    async (currentOngId: string) => {
+      try {
+        setLoading(true);
+        const result = await financialService.list(currentOngId, 0, 100, currentFilter());
+        setFinancials(result.data);
+
+        const summaryData = await financialService.summary(currentOngId);
+        setSummary(summaryData);
+      } catch (error) {
+        console.error("Erro ao carregar contas:", error);
+        toast.error("Erro ao carregar contas");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [currentFilter],
+  );
+
   // Carrega a organização do localStorage e monitora filtros para atualizar a lista
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
@@ -93,7 +121,7 @@ export default function Bill() {
     }
     setOngId(storedOngId);
     loadData(storedOngId);
-  }, [router, filterType, filterStatus, filterCategory]);
+  }, [router, loadData]);
 
   // Permissões do cargo e categorias da organização
   useEffect(() => {
@@ -102,7 +130,10 @@ export default function Bill() {
     getOngApi(storedOngId)
       .then((ongData) => setAccess(accessFrom(ongData)))
       .catch(() => setAccess(NO_ACCESS));
-    loadCategories(storedOngId);
+    categoryService
+      .list(storedOngId)
+      .then(setCategories)
+      .catch(() => setCategories([]));
   }, []);
 
   const loadCategories = async (currentOngId = ongId) => {
@@ -111,31 +142,6 @@ export default function Bill() {
       setCategories(await categoryService.list(currentOngId));
     } catch {
       setCategories([]);
-    }
-  };
-
-  const currentFilter = () => {
-    const filter: { type?: "receita" | "despesa"; status?: "pendente" | "confirmado"; categoryId?: string } = {};
-    if (filterType !== "all") filter.type = filterType;
-    if (filterStatus !== "all") filter.status = filterStatus;
-    if (filterCategory) filter.categoryId = filterCategory;
-    return filter;
-  };
-
-  // Função única para buscar dados do backend
-  const loadData = async (currentOngId: string) => {
-    try {
-      setLoading(true);
-      const result = await financialService.list(currentOngId, 0, 100, currentFilter());
-      setFinancials(result.data);
-
-      const summaryData = await financialService.summary(currentOngId);
-      setSummary(summaryData);
-    } catch (error) {
-      console.error("Erro ao carregar contas:", error);
-      toast.error("Erro ao carregar contas");
-    } finally {
-      setLoading(false);
     }
   };
 

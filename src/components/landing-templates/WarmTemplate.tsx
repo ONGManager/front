@@ -154,6 +154,7 @@ export default function WarmTemplate({
       {event.bannerUrl && (
         <section className="max-w-4xl mx-auto px-6 mb-16">
           <div className="rounded-3xl overflow-hidden shadow-lg border border-stone-200 h-64 sm:h-80">
+            {/* eslint-disable-next-line @next/next/no-img-element -- banner de qualquer domínio; next/image exige domínios fixos */}
             <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover" />
           </div>
         </section>

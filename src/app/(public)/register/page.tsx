@@ -29,7 +29,6 @@ export default function Register() {
 
   const {
     register,
-    handleSubmit,
     formState: { errors },
     watch,
     setValue,
@@ -40,9 +39,7 @@ export default function Register() {
     mode: "onBlur",
   });
 
-  const password: string = watch("password");
   const emailValue = watch("email");
-  const nomeOngValue = watch("nomeOng");
   const cnpjValue = watch("cnpj");
   const cnpjRegister = register("cnpj");
 

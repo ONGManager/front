@@ -140,6 +140,7 @@ export default function ModernTemplate({
       {event.bannerUrl && (
         <section className="max-w-5xl mx-auto px-6 mb-20 relative z-10">
           <div className="w-full h-72 sm:h-96 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl relative">
+            {/* eslint-disable-next-line @next/next/no-img-element -- banner de qualquer domínio; next/image exige domínios fixos */}
             <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60" />
           </div>

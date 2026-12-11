@@ -3,11 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  getPublicLandingPageApi,
-  registerPublicGuestApi,
-  PublicEvent,
-} from "@/src/services/eventService";
+import { PublicEvent } from "@/src/services/eventService";
 import TemplateRenderer from "@/src/components/landing-templates/TemplateRenderer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";

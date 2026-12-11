@@ -140,6 +140,7 @@ export default function MinimalTemplate({
       {event.bannerUrl && (
         <section className="max-w-5xl mx-auto px-6 mb-20">
           <div className="w-full h-80 overflow-hidden grayscale hover:grayscale-0 transition-all duration-700">
+            {/* eslint-disable-next-line @next/next/no-img-element -- banner de qualquer domínio; next/image exige domínios fixos */}
             <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover" />
           </div>
         </section>

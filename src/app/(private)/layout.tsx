@@ -48,7 +48,7 @@ export default function PrivateLayout({
         const ongData = await getOngApi(ongId!);
         setAccess(accessFrom(ongData));
         setOngName(ongData.name ?? "");
-      } catch (err) {
+      } catch {
         localStorage.removeItem("selectedOngId");
         router.push("/organizacoes");
       } finally {

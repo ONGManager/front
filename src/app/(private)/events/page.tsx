@@ -423,14 +423,6 @@ export default function EventsPage() {
     ongId,
   ]);
 
-  // Copiar link da Landing Page
-  const handleCopyLandingLink = (event: EventItem) => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const fullUrl = `${origin}/eventos/${event.id}`;
-    navigator.clipboard.writeText(fullUrl);
-    toast.success("Link da Landing Page copiado!");
-  };
-
   const handleDeleteEvent = async () => {
     if (!eventToDelete) return;
     setDeleting(true);

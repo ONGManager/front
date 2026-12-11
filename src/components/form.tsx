@@ -451,6 +451,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const autoId = useId();
   const triggerId = id ?? `date-${autoId}`;
+  const popId = `${triggerId}-pop`;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const hoursRef = useRef<HTMLDivElement>(null);
@@ -515,8 +516,8 @@ export function DatePicker({
     if (!open) return;
     requestAnimationFrame(() => {
       popRef.current?.querySelector<HTMLElement>(`[data-day="${focusDay}"]`)?.focus();
-      hoursRef.current?.querySelector<HTMLElement>("[aria-selected=true]")?.scrollIntoView({ block: "center" });
-      minsRef.current?.querySelector<HTMLElement>("[aria-selected=true]")?.scrollIntoView({ block: "center" });
+      hoursRef.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.scrollIntoView({ block: "center" });
+      minsRef.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.scrollIntoView({ block: "center" });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -598,8 +599,10 @@ export function DatePicker({
         ref={triggerRef}
         id={triggerId}
         type="button"
+        role="combobox"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-controls={popId}
         aria-invalid={invalid || undefined}
         disabled={disabled}
         onClick={() => (open ? close() : openPop())}
@@ -623,6 +626,7 @@ export function DatePicker({
         createPortal(
           <div
             ref={popRef}
+            id={popId}
             role="dialog"
             aria-label={withTime ? "Escolher data e horário" : "Escolher data"}
             onKeyDown={onPopKey}
@@ -680,7 +684,7 @@ export function DatePicker({
                       data-day={s}
                       tabIndex={s === focusDay ? 0 : -1}
                       disabled={off}
-                      aria-selected={isSel}
+                      aria-pressed={isSel}
                       aria-label={`${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`}
                       onClick={() => pickDay(s)}
                       className={`mx-auto w-9 h-9 rounded-full text-[13px] tabular-nums transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 disabled:opacity-30 disabled:cursor-not-allowed
@@ -753,14 +757,14 @@ export function DatePicker({
                 <div className="absolute top-10 bottom-3.5 inset-x-1.5 flex gap-1">
                   <div ref={hoursRef} className="flex-1 overflow-y-auto overscroll-contain flex flex-col gap-0.5 no-scrollbar">
                     {Array.from({ length: 24 }, (_, h) => (
-                      <button key={h} type="button" aria-selected={h === hh} onClick={() => emit(selDay || focusDay, h, mm)} className={timeCell(h === hh && !!selected)}>
+                      <button key={h} type="button" aria-pressed={h === hh} onClick={() => emit(selDay || focusDay, h, mm)} className={timeCell(h === hh && !!selected)}>
                         {pad2(h)}
                       </button>
                     ))}
                   </div>
                   <div ref={minsRef} className="flex-1 overflow-y-auto overscroll-contain flex flex-col gap-0.5 no-scrollbar">
                     {minutes.map((m) => (
-                      <button key={m} type="button" aria-selected={m === mm} onClick={() => emit(selDay || focusDay, hh, m)} className={timeCell(m === mm && !!selected)}>
+                      <button key={m} type="button" aria-pressed={m === mm} onClick={() => emit(selDay || focusDay, hh, m)} className={timeCell(m === mm && !!selected)}>
                         {pad2(m)}
                       </button>
                     ))}
