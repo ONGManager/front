@@ -131,10 +131,9 @@ export default function Profile() {
         phone: formData.phone || undefined,
       };
 
-      if (formData.oldPassword && formData.newPassword) {
-        payload.oldPassword = formData.oldPassword;
-        payload.newPassword = formData.newPassword;
-      }
+      // A senha atual também confirma a troca de e-mail
+      if (formData.oldPassword) payload.oldPassword = formData.oldPassword;
+      if (formData.newPassword) payload.newPassword = formData.newPassword;
 
       const updatedUser = await updateProfileApi(payload);
       setUser(updatedUser);
@@ -254,7 +253,7 @@ export default function Profile() {
           <section className="card p-6">
             <h2 className="text-[15px] font-bold text-[var(--text)]">Alterar senha</h2>
             <p className="text-[13px] text-[var(--muted)] mt-0.5 mb-4">
-              Deixe em branco para manter a senha atual.
+              Deixe em branco para manter a senha atual. Para trocar o e-mail, informe a senha atual.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <label>
