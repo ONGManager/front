@@ -6,6 +6,17 @@ import ModernTemplate from "./ModernTemplate";
 import WarmTemplate from "./WarmTemplate";
 import MinimalTemplate from "./MinimalTemplate";
 
+/** Ingresso gerado na inscrição, mostrado no lugar do formulário. */
+export interface TicketResult {
+  ticketCode: string;
+  guestName: string;
+  guestEmail: string;
+  eventTitle: string;
+  eventDate: string;
+  eventLocation?: string | null;
+  ongName: string;
+}
+
 export interface TemplateRendererProps {
   template?: "modern" | "warm" | "minimal" | string | null;
   event: Partial<PublicEvent>;
@@ -13,15 +24,7 @@ export interface TemplateRendererProps {
   ctaText?: string | null;
   onRegister?: (data: { name: string; email: string; phone?: string }) => Promise<void>;
   submitting?: boolean;
-  ticketResult?: {
-    ticketCode: string;
-    guestName: string;
-    guestEmail: string;
-    eventTitle: string;
-    eventDate: string;
-    eventLocation?: string | null;
-    ongName: string;
-  } | null;
+  ticketResult?: TicketResult | null;
 }
 
 export default function TemplateRenderer({

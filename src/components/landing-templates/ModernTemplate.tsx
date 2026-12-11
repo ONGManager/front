@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { PublicEvent } from "@/src/services/eventService";
+import type { TicketResult } from "./TemplateRenderer";
 
 interface TemplateProps {
   event: Partial<PublicEvent>;
@@ -9,7 +10,7 @@ interface TemplateProps {
   ctaText: string;
   onRegister?: (data: { name: string; email: string; phone?: string }) => Promise<void>;
   submitting?: boolean;
-  ticketResult?: any;
+  ticketResult?: TicketResult | null;
 }
 
 export default function ModernTemplate({
@@ -205,7 +206,7 @@ export default function ModernTemplate({
                 Seu voucher foi gerado. Apresente este código na recepção:
               </p>
               <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 font-mono text-xl font-black tracking-widest text-white">
-                {ticketResult.guest?.ticketCode || "EVT-OK-1234"}
+                {ticketResult.ticketCode}
               </div>
             </div>
           ) : (

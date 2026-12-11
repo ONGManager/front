@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { PublicEvent } from "@/src/services/eventService";
+import type { TicketResult } from "./TemplateRenderer";
 
 interface TemplateProps {
   event: Partial<PublicEvent>;
@@ -9,7 +10,7 @@ interface TemplateProps {
   ctaText: string;
   onRegister?: (data: { name: string; email: string; phone?: string }) => Promise<void>;
   submitting?: boolean;
-  ticketResult?: any;
+  ticketResult?: TicketResult | null;
 }
 
 export default function WarmTemplate({
@@ -190,7 +191,7 @@ export default function WarmTemplate({
                   color: primaryColor,
                 }}
               >
-                {ticketResult.guest?.ticketCode || "EVT-WARM-1234"}
+                {ticketResult.ticketCode}
               </div>
             </div>
           ) : (

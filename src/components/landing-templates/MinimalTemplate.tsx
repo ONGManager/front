@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { PublicEvent } from "@/src/services/eventService";
+import type { TicketResult } from "./TemplateRenderer";
 
 interface TemplateProps {
   event: Partial<PublicEvent>;
@@ -9,7 +10,7 @@ interface TemplateProps {
   ctaText: string;
   onRegister?: (data: { name: string; email: string; phone?: string }) => Promise<void>;
   submitting?: boolean;
-  ticketResult?: any;
+  ticketResult?: TicketResult | null;
 }
 
 export default function MinimalTemplate({
@@ -189,7 +190,7 @@ export default function MinimalTemplate({
               Apresente este identificador único na portaria:
             </p>
             <div className="p-4 bg-zinc-50 border border-zinc-200 font-mono text-lg font-bold tracking-widest text-zinc-900">
-              {ticketResult.guest?.ticketCode || "EVT-MIN-1234"}
+              {ticketResult.ticketCode}
             </div>
           </div>
         ) : (
