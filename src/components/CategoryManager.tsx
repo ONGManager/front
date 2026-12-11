@@ -140,7 +140,7 @@ export default function CategoryManager({
                                 setEditingId(null);
                               }
                             }}
-                            maxLength={60}
+                            maxLength={40}
                             className="input h-9! text-sm flex-1 min-w-0"
                             aria-label="Novo nome da categoria"
                           />
@@ -202,7 +202,7 @@ export default function CategoryManager({
                   value={newName[k.type]}
                   onChange={(e) => setNewName((p) => ({ ...p, [k.type]: e.target.value }))}
                   placeholder={k.hint}
-                  maxLength={60}
+                  maxLength={40}
                   className="input h-10! text-sm flex-1 min-w-0"
                   aria-label={`Nova categoria de ${k.title.toLowerCase()}`}
                 />

@@ -685,7 +685,7 @@ export default function Bill() {
                     autoFocus
                     className="input flex-1 min-w-0"
                     value={newCatName}
-                    maxLength={60}
+                    maxLength={40}
                     onChange={(e) => setNewCatName(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
