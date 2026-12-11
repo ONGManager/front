@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Spinner } from "@/src/components/form";
 import { toast } from "sonner";
@@ -122,12 +123,12 @@ export default function PublicEventInvitePage() {
           <p className="text-sm text-[var(--muted)] mt-2 leading-relaxed">
             {errorMessage || "Este link de convite não é válido ou o evento foi cancelado."}
           </p>
-          <a
+          <Link
             href="/"
             className="inline-block mt-6 px-6 py-2.5 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
           >
             Ir para Página Inicial
-          </a>
+          </Link>
         </div>
       </div>
     );

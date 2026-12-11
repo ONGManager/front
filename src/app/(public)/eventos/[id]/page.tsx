@@ -64,8 +64,8 @@ export default function PublicEventLandingPage() {
         setError(null);
         const data = await fetchPublicLanding(eventId);
         setEvent(data);
-      } catch (err: any) {
-        setError(err?.message || "Não foi possível carregar a página deste evento.");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Não foi possível carregar a página deste evento.");
       } finally {
         setLoading(false);
       }
@@ -93,8 +93,8 @@ export default function PublicEventLandingPage() {
         eventLocation: response.event.location,
         ongName: response.event.ongName,
       });
-    } catch (err: any) {
-      toast.error(err?.message || "Erro ao realizar inscrição. Tente novamente.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao realizar inscrição. Tente novamente.");
     } finally {
       setSubmitting(false);
     }

@@ -214,7 +214,7 @@ export default function Bill() {
     return Number(normalized.replace(/[^\d.-]/g, ""));
   };
 
-  const handleFormChange = (field: string, value: any) => {
+  const handleFormChange = <K extends keyof typeof formData>(field: K, value: (typeof formData)[K]) => {
     setFormData((prev) => {
       const next = { ...prev, [field]: value };
       // Categoria é por tipo: ao trocar receita/despesa, limpa a que não serve mais
@@ -756,7 +756,7 @@ export default function Bill() {
               <Select
                 id="fin-status"
                 value={formData.status}
-                onChange={(v) => handleFormChange("status", v)}
+                onChange={(v) => handleFormChange("status", v as typeof formData.status)}
                 disabled={submitting}
                 options={[
                   {
