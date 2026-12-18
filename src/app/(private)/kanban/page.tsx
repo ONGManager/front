@@ -24,6 +24,7 @@ import {
   KanbanTaskDetails,
 } from "@/src/services/kanbanService";
 import { getOngMembersApi } from "@/src/services/ongService";
+import { getEventsApi, type EventItem } from "@/src/services/eventService";
 import { useOng } from "@/src/hooks/useOng";
 import PageHeader from "@/src/components/PageHeader";
 import { IconCheckCircle, IconClock, IconEdit, IconPlus, IconTrash } from "@/src/components/icons";
@@ -86,6 +87,9 @@ export default function KanbanPage() {
   const [priority, setPriority] = useState<string>("media");
   const [deadline, setDeadline] = useState("");
   const [assignedToId, setAssignedToId] = useState("");
+  const [eventId, setEventId] = useState("");
+  const [openEvents, setOpenEvents] = useState<EventItem[]>([]);
+  const canSeeEvents = access.permissions.events !== "none";
 
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
@@ -96,6 +100,15 @@ export default function KanbanPage() {
     setOngId(storedOngId);
     loadData(storedOngId);
   }, [router]);
+
+  // Eventos em aberto, para vincular às tarefas
+  const canManageTasks = access.permissions.tasksManage;
+  useEffect(() => {
+    if (!ongId || !canSeeEvents || !canManageTasks) return;
+    getEventsApi(ongId)
+      .then((events) => setOpenEvents(events.filter((e) => e.status === "ativo")))
+      .catch(() => toast.error("Erro ao carregar os eventos"));
+  }, [ongId, canSeeEvents, canManageTasks]);
 
   const loadData = async (ongId: string) => {
     try {
@@ -113,7 +126,7 @@ export default function KanbanPage() {
   };
 
   // Criar, editar, excluir e concluir tarefas: gestor ou cargo com permissão
-  const isAdmin = access.permissions.tasksManage;
+  const isAdmin = canManageTasks;
 
   const isTaskOverdue = (task: KanbanTask) => {
     if (!task.deadline || task.status === "concluido") {
@@ -135,6 +148,7 @@ export default function KanbanPage() {
     setPriority("media");
     setDeadline("");
     setAssignedToId("");
+    setEventId("");
     setModalOpen(true);
   };
 
@@ -154,6 +168,7 @@ export default function KanbanPage() {
         : "",
     );
     setAssignedToId(task.assignedTo?.id || "");
+    setEventId(task.eventId || "");
     setModalOpen(true);
   };
 
@@ -172,6 +187,7 @@ export default function KanbanPage() {
           // Prazo às 18h locais evita que a data volte um dia ao converter para UTC
           deadline: deadline ? new Date(`${deadline}T18:00:00`).toISOString() : null,
           assignedToId: assignedToId ? assignedToId : null,
+          ...(canSeeEvents && { eventId: eventId || null }),
         };
         console.log("[KANBAN_FORM][UPDATE] payload:", payload);
         console.log("[KANBAN_FORM][UPDATE] payload typeof:", typeof payload);
@@ -189,6 +205,7 @@ export default function KanbanPage() {
           // Prazo às 18h locais evita que a data volte um dia ao converter para UTC
           deadline: deadline ? new Date(`${deadline}T18:00:00`).toISOString() : null,
           assignedToId: assignedToId ? assignedToId : null,
+          ...(canSeeEvents && { eventId: eventId || null }),
         };
         console.log("[KANBAN_FORM][CREATE] payload:", payload);
         console.log("[KANBAN_FORM][CREATE] payload typeof:", typeof payload);
@@ -305,6 +322,20 @@ export default function KanbanPage() {
     );
   }
 
+  const formatEventDate = (date: string) =>
+    new Date(date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+
+  const eventOptions = openEvents.map((e) => ({ value: e.id, label: e.title, description: formatEventDate(e.date) }));
+  // Evento já encerrado continua aparecendo na tarefa que está vinculada a ele
+  const linkedEvent = editingTask?.event;
+  if (linkedEvent && !openEvents.some((e) => e.id === linkedEvent.id)) {
+    eventOptions.unshift({
+      value: linkedEvent.id,
+      label: linkedEvent.title,
+      description: `${formatEventDate(linkedEvent.date)} · ${linkedEvent.status}`,
+    });
+  }
+
   const openCount = tasks.filter((t) => t.status !== "concluido").length;
   const dueThisWeek = tasks.filter((t) => {
     if (!t.deadline || t.status === "concluido") return false;
@@ -356,6 +387,11 @@ export default function KanbanPage() {
                       className={`group relative card rounded-[14px] p-4 cursor-grab active:cursor-grabbing hover:shadow-[0_6px_18px_rgba(15,61,58,0.08)] transition-shadow
                         ${overdue ? "border-coral-300 dark:border-coral-800" : ""}`}
                     >
+                      {task.event && (
+                        <p className="text-xs font-semibold text-[var(--accent)] truncate mb-2 pr-16" title={`Evento: ${task.event.title}`}>
+                          {task.event.title}
+                        </p>
+                      )}
                       {done ? (
                         <>
                           <h3 className="flex items-start gap-2 text-[15px] font-semibold text-[var(--text)]">
@@ -533,6 +569,18 @@ export default function KanbanPage() {
               ]}
             />
           </Field>
+
+          {canSeeEvents && (
+            <Field label="Evento" optional htmlFor="task-event">
+              <Select
+                id="task-event"
+                value={eventId}
+                onChange={setEventId}
+                placeholder="Nenhum evento"
+                options={[{ value: "", label: "Nenhum evento" }, ...eventOptions]}
+              />
+            </Field>
+          )}
         </ModalBody>
         <ModalFooter>
           <ModalButton
@@ -649,6 +697,18 @@ export default function KanbanPage() {
                   </span>
                 </div>
               </div>
+
+              {selectedTaskDetails.event && (
+                <div className="p-3 rounded-xl bg-[var(--table-head)] border border-[var(--card-border)]">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
+                    Evento
+                  </span>
+                  <span className="font-semibold text-xs text-[var(--text)]">
+                    {selectedTaskDetails.event.title} · {formatEventDate(selectedTaskDetails.event.date)}
+                    {selectedTaskDetails.event.status !== "ativo" && ` · ${selectedTaskDetails.event.status}`}
+                  </span>
+                </div>
+              )}
 
               {/* Histórico */}
               <div>

@@ -9,6 +9,9 @@ export interface KanbanTask {
   deadline?: string;
   assignedTo?: { id: string; name: string; email: string };
   createdBy?: { id: string; name: string };
+  eventId?: string | null;
+  /** Só vem para cargos que podem ver eventos */
+  event?: { id: string; title: string; date: string; status: "ativo" | "encerrado" | "cancelado" } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,6 +57,7 @@ export async function createKanbanTaskApi(
     priority?: string;
     deadline?: string | null;
     assignedToId?: string | null;
+    eventId?: string | null;
   },
 ): Promise<KanbanTask> {
   try {
@@ -85,6 +89,7 @@ export async function updateKanbanTaskApi(
     status: string;
     deadline: string | null;
     assignedToId: string | null;
+    eventId: string | null;
   }>,
 ): Promise<KanbanTask> {
   try {
