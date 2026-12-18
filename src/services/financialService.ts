@@ -9,6 +9,9 @@ export interface Financial {
   /** Nome da categoria (cópia, usada em listas e relatórios) */
   category: string;
   categoryId: string | null;
+  /** null = lançamento geral da organização */
+  projectId: string | null;
+  project?: { id: string; name: string } | null;
   date: string;
   status: "pendente" | "confirmado";
   notes?: string;
@@ -16,7 +19,12 @@ export interface Financial {
   updatedAt: string;
 }
 
+/** Valor do filtro de projeto que traz só os lançamentos sem projeto. */
+export const GENERAL_PROJECT = "geral";
+
 export interface FinancialListFilters {
+  /** id do projeto ou GENERAL_PROJECT */
+  projectId?: string;
   type?: "receita" | "despesa";
   status?: "pendente" | "confirmado";
   categoryId?: string;
@@ -48,6 +56,7 @@ export interface CreateFinancialInput {
   amount: number;
   description: string;
   categoryId: string;
+  projectId?: string | null;
   date: string;
   status?: Financial["status"];
   notes?: string;
@@ -58,6 +67,7 @@ export interface UpdateFinancialInput {
   amount?: number;
   description?: string;
   categoryId?: string;
+  projectId?: string | null;
   date?: string;
   status?: Financial["status"];
   notes?: string;
@@ -69,6 +79,16 @@ export interface FinancialCategory {
   type: Financial["type"];
   name: string;
   /** Quantidade de lançamentos que usam a categoria */
+  usage?: number;
+}
+
+export interface Project {
+  id: string;
+  ongId: string;
+  name: string;
+  /** false = arquivado: não recebe lançamentos novos */
+  active: boolean;
+  /** Quantidade de lançamentos do projeto */
   usage?: number;
 }
 
@@ -91,6 +111,17 @@ export const categoryService = {
     wrap(async () => (await api.delete(`/ong/${ongId}/financial/categories/${id}`)).data as { message: string }, "Erro ao excluir categoria"),
 };
 
+export const projectService = {
+  list: (ongId: string) =>
+    wrap(async () => (await api.get(`/ong/${ongId}/financial/projects`)).data as Project[], "Erro ao carregar projetos"),
+  create: (ongId: string, name: string) =>
+    wrap(async () => (await api.post(`/ong/${ongId}/financial/projects`, { name })).data as Project, "Erro ao criar projeto"),
+  update: (ongId: string, id: string, data: { name?: string; active?: boolean }) =>
+    wrap(async () => (await api.patch(`/ong/${ongId}/financial/projects/${id}`, data)).data as Project, "Erro ao atualizar projeto"),
+  remove: (ongId: string, id: string) =>
+    wrap(async () => (await api.delete(`/ong/${ongId}/financial/projects/${id}`)).data as { message: string }, "Erro ao excluir projeto"),
+};
+
 export const financialService = {
   async list(
     ongId: string,
@@ -110,7 +141,7 @@ export const financialService = {
 
   async summary(
     ongId: string,
-    query?: Pick<FinancialListFilters, "startDate" | "endDate">,
+    query?: Pick<FinancialListFilters, "startDate" | "endDate" | "projectId">,
   ): Promise<FinancialSummary> {
     const response = await api.get(`/ong/${ongId}/financial/summary`, {
       params: query,
