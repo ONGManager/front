@@ -24,6 +24,12 @@ function Icon({ children, className = "w-5 h-5", ...props }: IconProps) {
   );
 }
 
+export const IconHeart = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7Z" />
+  </Icon>
+);
+
 export const IconDashboard = (p: IconProps) => (
   <Icon {...p}>
     <rect x="3" y="3" width="7" height="9" rx="1.5" />
@@ -104,6 +110,13 @@ export const IconLogout = (p: IconProps) => (
 export const IconPlus = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
+export const IconSearch = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
   </Icon>
 );
 

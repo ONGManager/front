@@ -824,6 +824,7 @@ function permissionSummary(p: RolePermissions): string[] {
     ...(p.tasksManage ? ["Gerencia tarefas"] : []),
     `Financeiro: ${LEVEL[p.finance]}`,
     `Eventos: ${LEVEL[p.events]}`,
+    `Doações: ${LEVEL[p.donations]}`,
   ];
 }
 
@@ -955,6 +956,9 @@ function PermissionsPanel({
                 </PermRow>
                 <PermRow title="Eventos" description="Ver os eventos ou também criar e editar.">
                   <Segmented size="sm" aria-label="Eventos" value={p.events} onChange={(v) => onChange(role, "events", v)} options={access} />
+                </PermRow>
+                <PermRow title="Doações" description="Ver doadores e doações ou também registrar e editar.">
+                  <Segmented size="sm" aria-label="Doações" value={p.donations} onChange={(v) => onChange(role, "donations", v)} options={access} />
                 </PermRow>
               </div>
 

@@ -21,6 +21,8 @@ export interface EventItem {
   remainingTickets: number;
   isSoldOut: boolean;
   inviteUrl: string;
+  /** Só no detalhe, e só para quem vê doações (null = sem permissão) */
+  donations?: { total: number; count: number } | null;
   createdAt: string;
   updatedAt: string;
   createdBy?: {
@@ -110,9 +112,13 @@ export interface RegisterGuestResponse {
   };
 }
 
-export async function getEventsApi(ongId: string): Promise<EventItem[]> {
+/** range: período pela data do evento (ISO, ver dateRangeParams) */
+export async function getEventsApi(
+  ongId: string,
+  range: { startDate?: string; endDate?: string } = {},
+): Promise<EventItem[]> {
   try {
-    const response = await api.get<EventItem[]>(`/ong/${ongId}/events`);
+    const response = await api.get<EventItem[]>(`/ong/${ongId}/events`, { params: range });
     return response.data;
   } catch (error) {
     throw new Error(getApiErrorMessage(error, "Erro ao carregar eventos"));

@@ -14,6 +14,7 @@ export interface RolePermissions {
   tasksManage: boolean;
   finance: "none" | "view" | "manage";
   events: "none" | "view" | "manage";
+  donations: "none" | "view" | "manage";
 }
 
 export interface OngAccess {
@@ -28,7 +29,7 @@ export const NO_ACCESS: OngAccess = {
   role: "member",
   isSuperAdmin: false,
   isManager: false,
-  permissions: { tasksScope: "own", tasksManage: false, finance: "none", events: "none" },
+  permissions: { tasksScope: "own", tasksManage: false, finance: "none", events: "none", donations: "none" },
 };
 
 /** Monta o acesso a partir da resposta de GET /ong/:id. */
@@ -56,7 +57,7 @@ export const ROLE_LABELS: Record<string, string> = {
 export const roleLabel = (role?: string) => ROLE_LABELS[role ?? ""] ?? "Voluntário";
 
 export const ROLE_DESCRIPTIONS: Record<OrgRole, string> = {
-  gestor: "Acesso total: equipe, cargos, permissões, tarefas, financeiro e eventos.",
+  gestor: "Acesso total: equipe, cargos, permissões, tarefas, financeiro, eventos e doações.",
   finance_manager: "Cuida das finanças. O que mais ele vê é definido nas permissões.",
   member: "Participa das tarefas. O que ele vê é definido nas permissões.",
 };
@@ -70,6 +71,6 @@ export const ROLE_DOT: Record<string, string> = {
 
 /** Padrão de cada cargo (igual ao DEFAULT_PERMISSIONS da API). */
 export const DEFAULT_PERMISSIONS: Record<ConfigurableRole, RolePermissions> = {
-  finance_manager: { tasksScope: "own", tasksManage: false, finance: "manage", events: "view" },
-  member: { tasksScope: "own", tasksManage: false, finance: "view", events: "view" },
+  finance_manager: { tasksScope: "own", tasksManage: false, finance: "manage", events: "view", donations: "manage" },
+  member: { tasksScope: "own", tasksManage: false, finance: "view", events: "view", donations: "none" },
 };

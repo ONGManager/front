@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Field, Select, Spinner, DatePicker } from "@/src/components/form";
+import { Field, Select, Spinner, DatePicker, Segmented } from "@/src/components/form";
+import DateRangeFilter, { ALL_TIME, dateRangeParams, type DateRangeValue } from "@/src/components/DateRangeFilter";
 import {
   Modal,
   ModalHeader,
@@ -91,6 +92,13 @@ export default function KanbanPage() {
   const [openEvents, setOpenEvents] = useState<EventItem[]>([]);
   const canSeeEvents = access.permissions.events !== "none";
 
+  // Visão em quadro (arrastar entre etapas) ou em lista (filtrar por etapa)
+  const [view, setView] = useState<"quadro" | "lista">("quadro");
+  // "" = todas as etapas (só na lista)
+  const [stageFilter, setStageFilter] = useState("");
+  // Período pela data de criação da tarefa (filtrado na API)
+  const [period, setPeriod] = useState<DateRangeValue>(ALL_TIME);
+
   useEffect(() => {
     const storedOngId = localStorage.getItem("selectedOngId");
     if (!storedOngId) {
@@ -100,6 +108,15 @@ export default function KanbanPage() {
     setOngId(storedOngId);
     loadData(storedOngId);
   }, [router]);
+
+  // Tarefas do período (pela data de criação); refeito quando o período muda
+  useEffect(() => {
+    if (!ongId) return;
+    getKanbanTasksApi(ongId, dateRangeParams(period))
+      .then(setTasks)
+      .catch(() => toast.error("Erro ao carregar tarefas"))
+      .finally(() => setLoading(false));
+  }, [ongId, period]);
 
   // Eventos em aberto, para vincular às tarefas
   const canManageTasks = access.permissions.tasksManage;
@@ -112,16 +129,9 @@ export default function KanbanPage() {
 
   const loadData = async (ongId: string) => {
     try {
-      const [tasksData, membersData] = await Promise.all([
-        getKanbanTasksApi(ongId),
-        getOngMembersApi(ongId),
-      ]);
-      setTasks(tasksData);
-      setMembers(membersData);
+      setMembers(await getOngMembersApi(ongId));
     } catch {
-      toast.error("Erro ao carregar dados");
-    } finally {
-      setLoading(false);
+      toast.error("Erro ao carregar membros");
     }
   };
 
@@ -336,6 +346,11 @@ export default function KanbanPage() {
     });
   }
 
+  // Lista: etapa escolhida, na mesma ordem das colunas do quadro
+  const listTasks = tasks
+    .filter((t) => !stageFilter || t.status === stageFilter)
+    .sort((a, b) => columns.findIndex((c) => c.key === a.status) - columns.findIndex((c) => c.key === b.status));
+
   const openCount = tasks.filter((t) => t.status !== "concluido").length;
   const dueThisWeek = tasks.filter((t) => {
     if (!t.deadline || t.status === "concluido") return false;
@@ -358,6 +373,130 @@ export default function KanbanPage() {
         }
       />
 
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <Segmented
+          aria-label="Visão das tarefas"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "quadro", label: "Quadro" },
+            { value: "lista", label: "Lista" },
+          ]}
+        />
+        <DateRangeFilter
+          value={period}
+          onChange={setPeriod}
+          label="data de criação"
+        />
+        {view === "lista" && (
+          <div className="w-[220px]">
+            <Select
+              aria-label="Filtrar por etapa"
+              value={stageFilter}
+              onChange={setStageFilter}
+              className="h-9! text-sm rounded-full! px-3.5!"
+              options={[
+                { value: "", label: "Todas as etapas" },
+                ...columns.map((c) => ({ value: c.key, label: statusLabels[c.key], dot: c.dot })),
+              ]}
+            />
+          </div>
+        )}
+      </div>
+
+      {view === "lista" ? (
+        <section className="card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse min-w-[900px]">
+              <thead>
+                <tr className="bg-[var(--table-head)] text-left text-xs font-bold uppercase tracking-[0.06em] text-[var(--muted)]">
+                  <th className="px-6 py-3">Tarefa</th>
+                  <th className="px-4 py-3">Etapa</th>
+                  <th className="px-4 py-3">Prioridade</th>
+                  <th className="px-4 py-3">Prazo</th>
+                  <th className="px-4 py-3">Responsável</th>
+                  <th className="px-4 py-3">Criada em</th>
+                  {isAdmin && <th className="px-6 py-3 w-[96px]"><span className="sr-only">Ações</span></th>}
+                </tr>
+              </thead>
+              <tbody>
+                {listTasks.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-10 text-center text-[var(--muted)]">Nenhuma tarefa encontrada.</td>
+                  </tr>
+                ) : (
+                  listTasks.map((task) => {
+                    const overdue = isTaskOverdue(task);
+                    const column = columns.find((c) => c.key === task.status);
+                    return (
+                      <tr
+                        key={task.id}
+                        onClick={() => handleOpenDetails(task.id)}
+                        className="group border-t border-[var(--card-border)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                      >
+                        <td className="px-6 py-3.5">
+                          <span className="block text-[15px] font-semibold text-[var(--text)]">{task.title}</span>
+                          {task.event && <span className="block text-[13px] text-[var(--accent)] truncate max-w-[320px]">{task.event.title}</span>}
+                        </td>
+                        <td className="px-4 py-3.5 text-[14px] text-[var(--muted)] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5">
+                            <i className={`w-2 h-2 rounded-full ${column?.dot ?? ""}`} aria-hidden="true" />
+                            {statusLabels[task.status]}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${priorityColors[task.priority]}`}>
+                            {priorityLabels[task.priority]}
+                          </span>
+                        </td>
+                        <td className={`px-4 py-3.5 text-[14px] whitespace-nowrap ${overdue ? "font-semibold text-coral-700 dark:text-coral-400" : "text-[var(--muted)]"}`}>
+                          {task.deadline
+                            ? `${overdue ? "Atrasada · " : ""}${new Date(task.deadline).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}`
+                            : "—"}
+                        </td>
+                        <td className="px-4 py-3.5 text-[14px] text-[var(--muted)]">{task.assignedTo?.name ?? "—"}</td>
+                        <td className="px-4 py-3.5 text-[14px] text-[var(--muted)] whitespace-nowrap">
+                          {new Date(task.createdAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}
+                        </td>
+                        {isAdmin && (
+                          <td className="px-6 py-3.5">
+                            <div className="flex justify-end gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openEditModal(task);
+                                }}
+                                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
+                                aria-label={`Editar ${task.title}`}
+                                title="Editar"
+                              >
+                                <IconEdit className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openDeleteDialog(task);
+                                }}
+                                className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted)] hover:bg-red-500/10 hover:text-red-600 cursor-pointer"
+                                aria-label={`Excluir ${task.title}`}
+                                title="Excluir"
+                              >
+                                <IconTrash className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : (
       <div className="flex flex-row overflow-x-auto gap-4 pb-4 xl:grid xl:grid-cols-4 xl:overflow-x-visible xl:pb-0 items-stretch">
         {columns.map(({ key, dot }) => {
           const columnTasks = tasks.filter((t) => t.status === key);
@@ -487,6 +626,7 @@ export default function KanbanPage() {
           );
         })}
       </div>
+      )}
 
       {/* Modal de criar/editar tarefa */}
       <Modal

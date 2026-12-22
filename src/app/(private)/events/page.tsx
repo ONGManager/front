@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import {
   getEventsApi,
+  getEventByIdApi,
   createEventApi,
   updateEventApi,
   deleteEventApi,
@@ -29,6 +30,8 @@ import TemplateSelector from "@/src/components/landing-templates/TemplateSelecto
 import TemplateRenderer from "@/src/components/landing-templates/TemplateRenderer";
 import PageHeader from "@/src/components/PageHeader";
 import { IconPlus } from "@/src/components/icons";
+import DateRangeFilter, { ALL_TIME, dateRangeParams, type DateRangeValue } from "@/src/components/DateRangeFilter";
+import { formatCurrency } from "@/src/components/donations/format";
 
 const COLOR_PRESETS = [
   { name: "Petróleo SocialElo", hex: "#0F766E" },
@@ -173,6 +176,8 @@ export default function EventsPage() {
   // Filtros
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
+  // Período pela data do evento (filtrado na API)
+  const [period, setPeriod] = useState<DateRangeValue>(ALL_TIME);
 
   // Modal de Criar/Editar Evento
   const [eventModalOpen, setEventModalOpen] = useState(false);
@@ -203,6 +208,8 @@ export default function EventsPage() {
   const [loadingGuests, setLoadingGuests] = useState(false);
   const [guestSearch, setGuestSearch] = useState("");
   const [guestStatusFilter, setGuestStatusFilter] = useState<string>("todos");
+  /** Arrecadação do evento aberto; null = sem permissão de ver doações ou ainda carregando */
+  const [eventDonations, setEventDonations] = useState<{ total: number; count: number } | null>(null);
 
   // Confirmação de exclusão
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -219,13 +226,13 @@ export default function EventsPage() {
       return;
     }
     setOngId(storedOngId);
-    loadInitialData(storedOngId);
-  }, [router]);
+    loadInitialData(storedOngId, period);
+  }, [router, period]);
 
-  const loadInitialData = async (id: string) => {
+  const loadInitialData = async (id: string, range: DateRangeValue) => {
     try {
       setLoading(true);
-      setEvents(await getEventsApi(id));
+      setEvents(await getEventsApi(id, dateRangeParams(range)));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao carregar dados de eventos");
     } finally {
@@ -236,7 +243,7 @@ export default function EventsPage() {
   const reloadEvents = async () => {
     if (!ongId) return;
     try {
-      const data = await getEventsApi(ongId);
+      const data = await getEventsApi(ongId, dateRangeParams(period));
       setEvents(data);
     } catch (err) {
       console.error(err);
@@ -447,6 +454,13 @@ export default function EventsPage() {
     setGuestSearch("");
     setGuestStatusFilter("todos");
     setGuestsModalOpen(true);
+    setEventDonations(null);
+    // O detalhe traz o total arrecadado em doações (só para quem vê doações)
+    if (access.permissions.donations !== "none") {
+      getEventByIdApi(ongId, event.id)
+        .then((detail) => setEventDonations(detail.donations ?? null))
+        .catch(() => setEventDonations(null));
+    }
     await loadEventGuests(event.id);
   };
 
@@ -642,6 +656,8 @@ export default function EventsPage() {
             className="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-[var(--input)] border border-[var(--input-border)] text-[var(--text)] placeholder-[var(--icon)] focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
+
+        <DateRangeFilter value={period} onChange={setPeriod} label="data do evento" />
 
         {/* Tabs de status */}
         <div className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
@@ -1246,7 +1262,7 @@ export default function EventsPage() {
 
         <ModalBody>
           {/* Métricas rápidas do evento selecionado */}
-          <div className="grid grid-cols-3 gap-3 mb-4">
+          <div className={`grid gap-3 mb-4 ${eventDonations ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
             <div className="p-3 rounded-2xl bg-[var(--table-head)] border border-[var(--card-border)] text-center">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
                 Inscritos
@@ -1277,6 +1293,20 @@ export default function EventsPage() {
                 )}
               </div>
             </div>
+
+            {eventDonations && (
+              <div className="p-3 rounded-2xl bg-[var(--table-head)] border border-[var(--card-border)] text-center">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Doações
+                </span>
+                <div className="text-lg font-extrabold text-brand-700 dark:text-brand-300 mt-0.5 tabular-nums">
+                  {formatCurrency(eventDonations.total)}
+                </div>
+                <span className="text-[11px] text-[var(--muted)]">
+                  {eventDonations.count} {eventDonations.count === 1 ? "aprovada" : "aprovadas"}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Filtro de busca de convidados */}

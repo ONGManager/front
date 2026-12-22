@@ -10,6 +10,7 @@ import {
   IconCalendar,
   IconClose,
   IconDashboard,
+  IconHeart,
   IconLogout,
   IconMoon,
   IconSelector,
@@ -36,7 +37,7 @@ interface NavItem {
 
 const always = () => true;
 
-// Módulos futuros (doações, beneficiários, documentos...) entram aqui quando existirem
+// Módulos futuros (beneficiários, documentos...) entram aqui quando existirem
 const navSections: { title: string; items: NavItem[] }[] = [
   {
     title: "Gestão",
@@ -45,6 +46,7 @@ const navSections: { title: string; items: NavItem[] }[] = [
       { href: "/kanban", label: "Tarefas", icon: IconTasks, visible: always },
       { href: "/bill", label: "Financeiro", icon: IconWallet, visible: (a) => a.permissions.finance !== "none" },
       { href: "/events", label: "Eventos", icon: IconCalendar, visible: (a) => a.permissions.events !== "none" },
+      { href: "/donations", label: "Doações", icon: IconHeart, visible: (a) => a.permissions.donations !== "none" },
     ],
   },
   {

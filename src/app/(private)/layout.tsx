@@ -66,6 +66,7 @@ export default function PrivateLayout({
     !!access &&
     ((pathname.startsWith("/bill") && access.permissions.finance === "none") ||
       (pathname.startsWith("/events") && access.permissions.events === "none") ||
+      (pathname.startsWith("/donations") && access.permissions.donations === "none") ||
       (pathname.startsWith("/members") && !access.isManager));
 
   useEffect(() => {

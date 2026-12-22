@@ -24,6 +24,7 @@ export const config = {
     "/members/:path*",
     "/profile/:path*",
     "/events/:path*",
+    "/donations/:path*",
   ],
 };
 

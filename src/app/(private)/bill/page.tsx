@@ -6,14 +6,19 @@ import {
   financialService,
   categoryService,
   projectService,
+  accountService,
   GENERAL_PROJECT,
+  type BankAccount,
   type Project,
   type Financial,
   type FinancialCategory,
   type FinancialSummary,
+  type FinancialListFilters,
 } from "@/src/services/financialService";
 import CategoryManager from "@/src/components/CategoryManager";
 import ProjectManager from "@/src/components/ProjectManager";
+import AccountManager from "@/src/components/AccountManager";
+import DateRangeFilter, { ALL_TIME, dateRangeLabel, dateRangeParams, type DateRangeValue } from "@/src/components/DateRangeFilter";
 import { Field, Select, DatePicker } from "@/src/components/form";
 import {
   Modal,
@@ -57,6 +62,12 @@ export default function Bill() {
   const [projectsOpen, setProjectsOpen] = useState(false);
   // "" = todos, GENERAL_PROJECT = sem projeto, ou o id do projeto
   const [filterProject, setFilterProject] = useState("");
+  const [accounts, setAccounts] = useState<BankAccount[]>([]);
+  const [accountsOpen, setAccountsOpen] = useState(false);
+  // "" = todas as contas
+  const [filterAccount, setFilterAccount] = useState("");
+  // Período pela data do lançamento: vale para o resumo, a lista e a exportação
+  const [period, setPeriod] = useState<DateRangeValue>(ALL_TIME);
 
   // Criar, editar e excluir lançamentos depende da permissão do cargo (definida pelo gestor)
   const canManage = access.permissions.finance === "manage";
@@ -87,19 +98,21 @@ export default function Bill() {
     amount: "",
     categoryId: "",
     projectId: "",
+    accountId: "",
     date: toLocalDateInput(),
     status: "confirmado" as "pendente" | "confirmado",
     notes: "",
   });
 
   const currentFilter = useCallback(() => {
-    const filter: { type?: "receita" | "despesa"; status?: "pendente" | "confirmado"; categoryId?: string; projectId?: string } = {};
+    const filter: FinancialListFilters = { ...dateRangeParams(period) };
     if (filterType !== "all") filter.type = filterType;
     if (filterStatus !== "all") filter.status = filterStatus;
     if (filterCategory) filter.categoryId = filterCategory;
     if (filterProject) filter.projectId = filterProject;
+    if (filterAccount) filter.accountId = filterAccount;
     return filter;
-  }, [filterType, filterStatus, filterCategory, filterProject]);
+  }, [filterType, filterStatus, filterCategory, filterProject, filterAccount, period]);
 
   // Função única para buscar dados do backend (refeita quando os filtros mudam)
   const loadData = useCallback(
@@ -109,10 +122,11 @@ export default function Bill() {
         const result = await financialService.list(currentOngId, 0, 100, currentFilter());
         setFinancials(result.data);
 
-        const summaryData = await financialService.summary(
-          currentOngId,
-          filterProject ? { projectId: filterProject } : undefined,
-        );
+        const summaryData = await financialService.summary(currentOngId, {
+          ...dateRangeParams(period),
+          ...(filterProject && { projectId: filterProject }),
+          ...(filterAccount && { accountId: filterAccount }),
+        });
         setSummary(summaryData);
       } catch (error) {
         console.error("Erro ao carregar contas:", error);
@@ -121,7 +135,7 @@ export default function Bill() {
         setLoading(false);
       }
     },
-    [currentFilter, filterProject],
+    [currentFilter, filterProject, filterAccount, period],
   );
 
   // Carrega a organização do localStorage e monitora filtros para atualizar a lista
@@ -147,7 +161,22 @@ export default function Bill() {
       .list(storedOngId)
       .then(setProjects)
       .catch(() => toast.error("Erro ao carregar projetos"));
+    accountService
+      .list(storedOngId)
+      .then(setAccounts)
+      .catch(() => toast.error("Erro ao carregar contas"));
   }, []);
+
+  // Recarrega depois de lançar ou excluir: o saldo de cada conta muda
+  const loadAccounts = async () => {
+    try {
+      const list = await accountService.list(ongId);
+      setAccounts(list);
+      if (filterAccount && !list.some((a) => a.id === filterAccount)) setFilterAccount("");
+    } catch {
+      toast.error("Erro ao carregar contas");
+    }
+  };
 
   const loadProjects = async () => {
     try {
@@ -182,6 +211,10 @@ export default function Bill() {
       categoryId: "",
       // Já vem com o projeto que está filtrado na tela
       projectId: projects.find((p) => p.id === filterProject && p.active)?.id ?? "",
+      // E com a conta filtrada, ou a única conta ativa
+      accountId:
+        accounts.find((a) => a.id === filterAccount && a.active)?.id ??
+        (accounts.filter((a) => a.active).length === 1 ? accounts.find((a) => a.active)!.id : ""),
       date: toLocalDateInput(),
       status: "confirmado",
       notes: "",
@@ -207,6 +240,7 @@ export default function Bill() {
       ),
       categoryId: financial.categoryId ?? "",
       projectId: financial.projectId ?? "",
+      accountId: financial.accountId ?? "",
       date: toLocalDateInput(financial.date),
       status: financial.status,
       notes: financial.notes || "",
@@ -303,6 +337,7 @@ export default function Bill() {
         amount: parseMoneyInput(formData.amount),
         categoryId: formData.categoryId,
         projectId: formData.projectId || null,
+        accountId: formData.accountId || null,
         // Meio-dia local evita que a data volte um dia ao converter para UTC
         date: new Date(`${formData.date}T12:00:00`).toISOString(),
         notes: formData.notes || undefined,
@@ -323,6 +358,7 @@ export default function Bill() {
       loadData(ongId);
       loadCategories();
       loadProjects();
+      loadAccounts();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Erro ao salvar conta",
@@ -346,6 +382,7 @@ export default function Bill() {
       loadData(ongId);
       loadCategories();
       loadProjects();
+      loadAccounts();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Erro ao excluir movimento",
@@ -422,14 +459,13 @@ export default function Bill() {
         ? "bg-brand-900 text-white border-brand-900 dark:bg-brand-400 dark:text-brand-950 dark:border-brand-400"
         : "bg-[var(--card)] text-[var(--text)] border-[var(--card-border)] hover:bg-[var(--surface-hover)]"
     }`;
-  const hoje = new Date();
-  const mesAtual = hoje.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const allTime = period.preset === "all";
 
   return (
     <div>
       <PageHeader
         title="Financeiro"
-        subtitle={mesAtual.charAt(0).toUpperCase() + mesAtual.slice(1)}
+        subtitle={dateRangeLabel(period)}
         actions={
           <>
             <button type="button" className="btn-secondary" onClick={() => handleExport("csv")} disabled={exportingFormat !== null}>
@@ -453,6 +489,9 @@ export default function Bill() {
                 Projetos
               </button>
             )}
+            <button type="button" className="btn-secondary" onClick={() => setAccountsOpen(true)}>
+              Contas
+            </button>
             {canManage && (
               <button type="button" className="btn-primary" onClick={openCreateModal}>
                 <IconPlus className="w-[18px] h-[18px]" />
@@ -463,24 +502,40 @@ export default function Bill() {
         }
       />
 
-      {/* Projeto: vale para o resumo, a lista e a exportação */}
-      <div className="w-full sm:w-[280px] mb-4">
-        <Select
-          aria-label="Filtrar por projeto"
-          value={filterProject}
-          onChange={setFilterProject}
-          options={[
-            { value: "", label: "Todos os projetos e geral" },
-            { value: GENERAL_PROJECT, label: "Geral (sem projeto)" },
-            ...projects.map((p) => ({ value: p.id, label: p.active ? p.name : `${p.name} (arquivado)` })),
-          ]}
-        />
+      {/* Projeto, conta e período: valem para o resumo, a lista e a exportação */}
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <div className="w-full sm:w-[280px]">
+          <Select
+            aria-label="Filtrar por projeto"
+            value={filterProject}
+            onChange={setFilterProject}
+            options={[
+              { value: "", label: "Todos os projetos e geral" },
+              { value: GENERAL_PROJECT, label: "Geral (sem projeto)" },
+              ...projects.map((p) => ({ value: p.id, label: p.active ? p.name : `${p.name} (arquivado)` })),
+            ]}
+          />
+        </div>
+        {accounts.length > 0 && (
+          <div className="w-full sm:w-[240px]">
+            <Select
+              aria-label="Filtrar por conta"
+              value={filterAccount}
+              onChange={setFilterAccount}
+              options={[
+                { value: "", label: "Todas as contas" },
+                ...accounts.map((a) => ({ value: a.id, label: a.active ? a.name : `${a.name} (arquivada)` })),
+              ]}
+            />
+          </div>
+        )}
+        <DateRangeFilter value={period} onChange={setPeriod} label="data do lançamento" />
       </div>
 
       {/* Resumo */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <article className="rounded-[18px] bg-brand-900 dark:bg-brand-950 dark:border dark:border-brand-800 text-white px-6 py-6 flex flex-col gap-2">
-          <span className="text-sm font-semibold text-brand-200">Saldo atual</span>
+          <span className="text-sm font-semibold text-brand-200">{allTime ? "Saldo atual" : "Resultado do período"}</span>
           <span className={`text-[32px] leading-none font-extrabold tracking-tight tabular-nums ${summary && summary.balance < 0 ? "text-coral-300" : ""}`}>
             {summary ? formatCurrency(summary.balance) : "R$ 0,00"}
           </span>
@@ -555,12 +610,13 @@ export default function Bill() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse min-w-[880px]">
+          <table className="w-full border-collapse min-w-[980px]">
             <thead>
               <tr className="bg-[var(--table-head)] text-left text-xs font-bold uppercase tracking-[0.06em] text-[var(--muted)]">
                 <th className="px-6 py-3">Descrição</th>
                 <th className="px-4 py-3">Categoria</th>
                 <th className="px-4 py-3">Projeto</th>
+                <th className="px-4 py-3">Conta</th>
                 <th className="px-4 py-3">Data</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Valor</th>
@@ -570,11 +626,11 @@ export default function Bill() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-10 text-center text-[var(--muted)]">Carregando...</td>
+                  <td colSpan={8} className="px-6 py-10 text-center text-[var(--muted)]">Carregando...</td>
                 </tr>
               ) : financials.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-10 text-center text-[var(--muted)]">Nenhum lançamento encontrado.</td>
+                  <td colSpan={8} className="px-6 py-10 text-center text-[var(--muted)]">Nenhum lançamento encontrado.</td>
                 </tr>
               ) : (
                 financials.map((financial) => {
@@ -594,6 +650,7 @@ export default function Bill() {
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-[14px] text-[var(--muted)]">{financial.project?.name ?? "Geral"}</td>
+                      <td className="px-4 py-3.5 text-[14px] text-[var(--muted)]">{financial.account?.name ?? "—"}</td>
                       <td className="px-4 py-3.5 text-[15px] text-[var(--muted)] whitespace-nowrap">
                         {new Date(financial.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
                       </td>
@@ -616,7 +673,12 @@ export default function Bill() {
                         {receita ? "+ " : "− "}
                         {formatCurrency(Number(financial.amount))}
                       </td>
-                      {canManage && (
+                      {canManage && financial.donation ? (
+                        // Veio de uma doação: só muda pela tela de Doações (a API recusa aqui)
+                        <td className="px-6 py-3.5 text-right text-[12px] text-[var(--muted)] whitespace-nowrap">
+                          Via Doações
+                        </td>
+                      ) : canManage && (
                         <td className="px-6 py-3.5">
                           <div className="flex justify-end gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
                             <button
@@ -829,6 +891,7 @@ export default function Bill() {
             </Field>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Projeto" optional htmlFor="fin-project">
             <Select
               id="fin-project"
@@ -844,6 +907,23 @@ export default function Bill() {
               ]}
             />
           </Field>
+
+          <Field label="Conta" optional htmlFor="fin-account">
+            <Select
+              id="fin-account"
+              value={formData.accountId}
+              onChange={(v) => handleFormChange("accountId", v)}
+              disabled={submitting}
+              options={[
+                { value: "", label: "Sem conta definida" },
+                // Arquivada só aparece no lançamento que já é dela
+                ...accounts
+                  .filter((a) => a.active || a.id === formData.accountId)
+                  .map((a) => ({ value: a.id, label: a.active ? a.name : `${a.name} (arquivada)` })),
+              ]}
+            />
+          </Field>
+          </div>
 
           <Field label="Observações" optional htmlFor="fin-notes">
             <textarea
@@ -895,6 +975,18 @@ export default function Bill() {
         projects={projects}
         onChanged={async () => {
           await loadProjects();
+          loadData(ongId);
+        }}
+      />
+
+      <AccountManager
+        open={accountsOpen}
+        onClose={() => setAccountsOpen(false)}
+        ongId={ongId}
+        accounts={accounts}
+        canManage={canManage}
+        onChanged={async () => {
+          await loadAccounts();
           loadData(ongId);
         }}
       />

@@ -12,6 +12,11 @@ export interface Financial {
   /** null = lançamento geral da organização */
   projectId: string | null;
   project?: { id: string; name: string } | null;
+  /** Conta bancária ou caixa; null = sem conta definida */
+  accountId: string | null;
+  account?: { id: string; name: string } | null;
+  /** Preenchido quando o lançamento veio de uma doação (só muda pela tela de Doações) */
+  donation?: { id: string } | null;
   date: string;
   status: "pendente" | "confirmado";
   notes?: string;
@@ -25,6 +30,7 @@ export const GENERAL_PROJECT = "geral";
 export interface FinancialListFilters {
   /** id do projeto ou GENERAL_PROJECT */
   projectId?: string;
+  accountId?: string;
   type?: "receita" | "despesa";
   status?: "pendente" | "confirmado";
   categoryId?: string;
@@ -57,6 +63,7 @@ export interface CreateFinancialInput {
   description: string;
   categoryId: string;
   projectId?: string | null;
+  accountId?: string | null;
   date: string;
   status?: Financial["status"];
   notes?: string;
@@ -68,6 +75,7 @@ export interface UpdateFinancialInput {
   description?: string;
   categoryId?: string;
   projectId?: string | null;
+  accountId?: string | null;
   date?: string;
   status?: Financial["status"];
   notes?: string;
@@ -90,6 +98,45 @@ export interface Project {
   active: boolean;
   /** Quantidade de lançamentos do projeto */
   usage?: number;
+}
+
+export type BankAccountType = "corrente" | "poupanca" | "caixa" | "aplicacao" | "outro";
+
+export const ACCOUNT_TYPE_LABELS: Record<BankAccountType, string> = {
+  corrente: "Conta corrente",
+  poupanca: "Poupança",
+  caixa: "Caixa (dinheiro)",
+  aplicacao: "Aplicação",
+  outro: "Outra",
+};
+
+export interface BankAccount {
+  id: string;
+  ongId: string;
+  name: string;
+  type: BankAccountType;
+  bankName: string | null;
+  agency: string | null;
+  accountNumber: string | null;
+  pixKey: string | null;
+  initialBalance: number;
+  /** Saldo inicial + receitas confirmadas - despesas confirmadas */
+  balance: number;
+  /** false = arquivada: não recebe lançamentos novos */
+  active: boolean;
+  /** Lançamentos e doações ligados à conta */
+  usage: number;
+}
+
+export interface BankAccountInput {
+  name: string;
+  type: BankAccountType;
+  bankName: string;
+  agency: string;
+  accountNumber: string;
+  pixKey: string;
+  initialBalance: number;
+  active: boolean;
 }
 
 const wrap = async <T,>(fn: () => Promise<T>, fallback: string): Promise<T> => {
@@ -122,6 +169,17 @@ export const projectService = {
     wrap(async () => (await api.delete(`/ong/${ongId}/financial/projects/${id}`)).data as { message: string }, "Erro ao excluir projeto"),
 };
 
+export const accountService = {
+  list: (ongId: string) =>
+    wrap(async () => (await api.get(`/ong/${ongId}/financial/accounts`)).data as BankAccount[], "Erro ao carregar contas"),
+  create: (ongId: string, data: BankAccountInput) =>
+    wrap(async () => (await api.post(`/ong/${ongId}/financial/accounts`, data)).data as BankAccount, "Erro ao criar conta"),
+  update: (ongId: string, id: string, data: BankAccountInput) =>
+    wrap(async () => (await api.put(`/ong/${ongId}/financial/accounts/${id}`, data)).data as BankAccount, "Erro ao atualizar conta"),
+  remove: (ongId: string, id: string) =>
+    wrap(async () => (await api.delete(`/ong/${ongId}/financial/accounts/${id}`)).data as { message: string }, "Erro ao excluir conta"),
+};
+
 export const financialService = {
   async list(
     ongId: string,
@@ -141,7 +199,7 @@ export const financialService = {
 
   async summary(
     ongId: string,
-    query?: Pick<FinancialListFilters, "startDate" | "endDate" | "projectId">,
+    query?: Pick<FinancialListFilters, "startDate" | "endDate" | "projectId" | "accountId">,
   ): Promise<FinancialSummary> {
     const response = await api.get(`/ong/${ongId}/financial/summary`, {
       params: query,
@@ -159,13 +217,17 @@ export const financialService = {
     id: string,
     data: UpdateFinancialInput,
   ): Promise<Financial> {
-    const response = await api.put(`/ong/${ongId}/financial/${id}`, data);
-    return response.data as Financial;
+    return wrap(
+      async () => (await api.put(`/ong/${ongId}/financial/${id}`, data)).data as Financial,
+      "Erro ao atualizar lançamento",
+    );
   },
 
   async delete(ongId: string, id: string): Promise<{ message: string }> {
-    const response = await api.delete(`/ong/${ongId}/financial/${id}`);
-    return response.data as { message: string };
+    return wrap(
+      async () => (await api.delete(`/ong/${ongId}/financial/${id}`)).data as { message: string },
+      "Erro ao excluir lançamento",
+    );
   },
 
   async exportReport(

@@ -40,9 +40,13 @@ export interface KanbanTaskDetails extends KanbanTask {
   history: TaskHistoryEntry[];
 }
 
-export async function getKanbanTasksApi(ongId: string): Promise<KanbanTask[]> {
+/** range: período pela data de criação da tarefa (ISO, ver dateRangeParams) */
+export async function getKanbanTasksApi(
+  ongId: string,
+  range: { startDate?: string; endDate?: string } = {},
+): Promise<KanbanTask[]> {
   try {
-    const { data } = await api.get(`/ong/${ongId}/kanban`);
+    const { data } = await api.get(`/ong/${ongId}/kanban`, { params: range });
     return data;
   } catch (error) {
     throw new Error(getApiErrorMessage(error, "Erro ao buscar tarefas"));
